@@ -1,8 +1,10 @@
 // The commentator and the race engineer. Both are recordings (src/data/lines.js); this file watches the race and decides who says what, and when.
 import { COMMENT, DRIVER, ENGINEER } from './data/lines.js'; import { GRID } from './sim/data.js';
 const isE = k => k[0] === 'e' && k !== 'end', rnd = a => a[Math.random() * a.length | 0], clock = () => performance.now() / 1000;
+/** lines that are only true at Spa */
+const SPA = /\bSpa\b|Belgi|Ardennes|La Source|Eau Rouge|Raidillon|Kemmel|Les Combes|Bruxelles|Pouhon|Stavelot|Blanchimont|seven kilometres|Nineteen corners|over the hills|The weather here|so much height|the final chicane|last chicane|nearly all the way home/;
 export class Talk {
-  constructor(snd) { this.snd = snd; this.mode = 2; this.buf = new Map(); this.last = {}; this.said = []; this.reset(); }
+  constructor(snd) { this.snd = snd; this.mode = 2; this.place = 'spa'; this.buf = new Map(); this.last = {}; this.said = []; this.reset(); }
   reset() { this.q = []; this.T = {}; this.hold = {}; this.stop(); this.R = { order: [], mine: null, mark: -1 }; this.quiet = clock(); }
   stop() { const c = this.cur; this.cur = null; if (c?.src) { try { c.g.gain.setTargetAtTime(0, this.snd.c.currentTime, .05); c.src.stop(this.snd.c.currentTime + .25); } catch { /* it had already ended */ } } this.snd.duck = 1; }
   /** fetch and decode, keeping the clips used most recently */
@@ -10,7 +12,7 @@ export class Talk {
   /** key: which line; code: which driver it is about; pri: higher goes first, 8 and above may cut in; life: how long it stays worth saying */
   say(key, { code = '', n, pri = 3, life = 5, every = 0 } = {}) {
     const now = clock(); if (every && now - (this.T[key] ?? -1e9) < every) return false; this.T[key] = now; if (!this.mode || (this.mode < 2 && !isE(key))) return false;
-    const set = DRIVER[key] || COMMENT[key] || ENGINEER[key]; if (!set) return false; let v = n; if (v === undefined) { const all = Object.keys(set), fresh = all.filter(i => i !== this.last[key]); v = this.last[key] = rnd(fresh.length ? fresh : all); } if (set[v] === undefined) return false;
+    const set = DRIVER[key] || COMMENT[key] || ENGINEER[key]; if (!set) return false; let v = n; if (v === undefined) { const all = Object.keys(set).filter(i => this.place === 'spa' || !SPA.test(set[i])); if (!all.length) return false; const fresh = all.filter(i => i !== this.last[key]); v = this.last[key] = rnd(fresh.length ? fresh : all); } if (set[v] === undefined) return false;
     const id = `${key}-${v}${DRIVER[key] ? '-' + code : ''}`; this.q.push({ id, pri, until: now + life, text: set[v] }); this.q.sort((a, b) => b.pri - a.pri); if (this.snd.ok) this.get(id); this.pump(); return true; }
   async pump() {
     const s = this.snd, now = clock(); this.q = this.q.filter(x => x.until > now); if (!this.q.length) return; if (!s.ok || s.vol <= 0) { this.q.length = 0; return; } if (this.cur) { if (this.q[0].pri >= 8 && this.cur.pri < 6) this.stop(); else return; }
