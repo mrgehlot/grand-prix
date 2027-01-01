@@ -35,16 +35,18 @@ export class Stage {
     this.world.userData.forest.update(c.position, F); this.world.userData.grassNear?.(c.position); this.r.info.reset(); this.around(focus); this.r.shadowMap.autoUpdate = this.left < 3 || this.nth % 2 === 0 || this.nth < 4; this.post.render(this.scene, cars, dt, this.time, { sun: this.sun, air: this.air, wet: this.wet, lens: this.wet && !this.Q.q === false ? (focus?.lens ?? 0) : 0 });
   }
   /** put the picture in this gear: see GEAR */
-  shift(g) { g = Math.max(0, Math.min(GEAR.length - 1, g)); if (g === this.gear) return; this.gear = g; const Q = this.Q, o = this.post.o, [size, left] = GEAR[g], ms = left > 2 && Q.q ? 0 : Q.msaa; this.scale = size; this.left = left; o.ao = Q.ao && left < 2; o.vol = Q.vol && left < 2; U.uSSR.value = this.mirrors && Q.ssr && left < 3 ? 1 : 0; if (this.post.main.samples !== ms) { this.post.main.samples = ms; this.post.main.dispose(); } this.fit(); this.hold = 24; this.slow = this.good = 0; }
+  shift(g) { g = Math.max(0, Math.min(GEAR.length - 1, g)); if (g === this.gear) return; this.gear = g; const Q = this.Q, o = this.post.o, [size, left] = GEAR[g], ms = g > 7 && Q.q ? 0 : Q.msaa; this.scale = size; this.left = left; o.ao = Q.ao && left < 2; o.vol = Q.vol && left < 2; U.uSSR.value = this.mirrors && Q.ssr && left < 3 ? 1 : 0; if (this.post.main.samples !== ms) { this.post.main.samples = ms; this.post.main.dispose(); } this.fit(); this.hold = 24; this.slow = this.good = 0; }
   /** the gear for a picture that took this long in the present one. The chip needs some time to spare: it gets hot, and other programs use it too. */
-  pick(ms) { const room = this.goal * .7 / ms * GEAR[this.gear][2]; const g = GEAR.findIndex(k => k[2] <= room); return g < 0 ? GEAR.length - 1 : g; }
+  pick(ms) { const room = this.goal * .92 / ms * GEAR[this.gear][2]; const g = GEAR.findIndex(k => k[2] <= room); return g < 0 ? GEAR.length - 1 : g; }
   /** behind the loading screen: time a few real pictures and go straight to the right gear. True while it needs more of them. */
-  tune() { if (!this.tuning) return false; if (this.ask) return true; if (this.got.length) { const ms = Math.min(...this.got.slice(2)); this.got = []; this.full = ms / GEAR[this.gear][2]; const g = this.pick(ms); if (g === this.gear || --this.tuning <= 0) { this.shift(g); this.tuning = 0; this.wait = 500; this.ms = this.goal; return false; } this.shift(g); } this.ask = 6; return true; }
-  /** keep the frame time. When pictures come late, ask the chip how long one takes. If it is not the chip, a smaller picture would not help, so leave it. */
+  tune() { if (!this.tuning) return false; if (this.tuning === 3) this.warm = 4; if (this.warm > 0) { this.tuning = 2.5; this.shift([0, 5, 8, 1][--this.warm]); return true; } if (this.ask) return true; if (this.got.length) { const ms = Math.min(...this.got.slice(2)); this.got = []; this.full = ms / GEAR[this.gear][2]; const g = this.pick(ms); if (g === this.gear || --this.tuning <= 0) { this.shift(g); this.tuning = 0; this.wait = 200; this.trial = 0; this.ms = this.goal; return false; } this.shift(g); } this.ask = 6; return true; }
+  /** keep the frame time. When pictures come late, ask the chip how long one takes. If it is not the chip, a smaller picture would not help, so leave it. When all is well for a while, try a little more, and take it back if that was too much. */
   pace(ms) {
     if (ms > 400 || this.tuning) return; this.ms += (ms - this.ms) * .06; if (this.hold > 0) { this.hold--; return; }
-    if (this.got.length && !this.ask) { const t = Math.min(...this.got); this.got = []; this.took = t; const g = this.pick(t); if (this.why === 'slow') { if (g > this.gear) { if (this.goal < 15 && g > 3) { this.goal = 16.7; this.hold = 60; return; } this.wait = Math.min(4000, this.wait * 2); this.shift(g); } else this.rest = 180; } else if (g < this.gear) this.shift(this.gear - 1); return; }
-    if (this.ask) return; if (this.rest > 0) { this.rest--; return; }
-    if (ms > this.goal * 1.25) { this.good = 0; if ((this.slow += 2) > 20) { this.slow = 0; this.why = 'slow'; this.ask = 3; } } else { if (this.slow > 0) this.slow -= .5; if (this.gear && ++this.good > this.wait) { this.good = 0; this.why = 'good'; this.ask = 2; } }
+    if (this.got.length && !this.ask) { const t = Math.min(...this.got), g = this.gear; this.got = []; this.took = t;
+      if (this.trial > 0) { this.trial = 0; this.wait = Math.min(6000, this.wait * 2.5); return this.shift(g + 1); }
+      if (t < this.goal * .5) { this.rest = 180; return; } if (this.goal < 15 && g > 3) { this.goal = 16.7; this.hold = 60; return; } return this.shift(Math.max(g + 1, this.pick(t))); }
+    if (this.ask) return; if (this.trial > 0) this.trial--; if (this.rest > 0) { this.rest--; return; }
+    if (ms > this.goal * 1.25) { this.good = 0; if ((this.slow += 2) > (this.trial > 0 ? 7 : 20)) { this.slow = 0; this.ask = 2; } } else { if (this.slow > 0) this.slow -= .5; if (this.gear && ++this.good > this.wait) { this.shift(this.gear - 1); this.trial = 150; } }
   }
 }

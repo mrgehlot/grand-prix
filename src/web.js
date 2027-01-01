@@ -4,4 +4,6 @@ export const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.pla
 let ask = null; export const canAsk = () => !!ask;
 /** Android's own install question; true if it could be shown */
 export async function install() { if (!ask) return false; const a = ask; ask = null; a.prompt(); await a.userChoice; return true; }
-export function start(changed) { if (!WEB) return; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; changed(); }); addEventListener('appinstalled', () => { ask = null; changed(true); }); if (import.meta.env.PROD) navigator.serviceWorker?.register('sw.js').catch(() => {}); }
+export function start(changed) { if (!WEB) return; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; changed(); }); addEventListener('appinstalled', () => { ask = null; changed(true); }); }
+/** once the game is up: keep a copy for playing without a connection */
+export function keep() { if (WEB && import.meta.env.PROD) setTimeout(() => navigator.serviceWorker?.register('sw.js').catch(() => {}), 4000); }
