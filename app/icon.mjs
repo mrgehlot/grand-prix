@@ -1,0 +1,9 @@
+// Draws the icon files from icon.html: node app/icon.mjs (on a Mac)
+import { chromium } from 'playwright-core'; import { execFileSync as run } from 'node:child_process'; import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
+const D = fileURLToPath(new URL('.', import.meta.url)), T = fs.mkdtempSync('/tmp/gp-icon-'), b = await chromium.launch({ channel: 'chrome', headless: true }), p = await b.newPage({ viewport: { width: 1024, height: 1024 } });
+await p.goto('file://' + D + 'icon.html'); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: D + 'icon.png', omitBackground: true });
+fs.mkdirSync(T + '/i.iconset'); const at = (px, f) => run('sips', ['-z', px, px, D + 'icon.png', '--out', f], { stdio: 'ignore' });
+for (const s of [16, 32, 128, 256, 512]) { at(s, `${T}/i.iconset/icon_${s}x${s}.png`); at(s * 2, `${T}/i.iconset/icon_${s}x${s}@2x.png`); } run('iconutil', ['-c', 'icns', T + '/i.iconset', '-o', D + 'icon.icns']);
+// Windows draws icons edge to edge, so the Mac margin is cut off
+await p.evaluate(() => document.querySelector('svg').setAttribute('viewBox', '92 92 840 840')); const sizes = [256, 64, 48, 32, 24, 16], pics = []; for (const s of sizes) { await p.setViewportSize({ width: s, height: s }); await p.evaluate(s => { const v = document.querySelector('svg'); v.setAttribute('width', s); v.setAttribute('height', s); }, s); pics.push(await p.screenshot({ omitBackground: true })); } await b.close();
+const head = Buffer.alloc(6 + 16 * sizes.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4); let o = head.length; sizes.forEach((s, i) => { const e = 6 + i * 16; head[e] = head[e + 1] = s & 255; head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6); head.writeUInt32LE(pics[i].length, e + 8); head.writeUInt32LE(o, e + 12); o += pics[i].length; }); fs.writeFileSync(D + 'icon.ico', Buffer.concat([head, ...pics])); fs.rmSync(T, { recursive: true });

@@ -7,10 +7,10 @@ A Formula 1 race for friends on the same Wi-Fi: the 2027 teams and drivers at Sp
 ## Download and play
 
 1. Get `Grand-Prix-Mac.zip` or `Grand-Prix-Windows.zip` from [Releases](../../releases/latest) and unzip it.
-2. Open `Play.command` on a Mac or `Play.bat` on Windows. Nothing else to install.
+2. **Mac:** drag **Grand Prix** into Applications and open it. **Windows:** open **Grand Prix** in the folder; it offers to put an icon on your desktop.
 3. The first time, your computer warns that the game is not signed by a registered developer. `Read me first.txt` in the folder has the steps.
 
-Your browser opens the game. Keep the other window open while you play.
+The game runs in its own window, and closing that window stops it.
 
 ## Race with friends on the same Wi-Fi
 
@@ -46,7 +46,7 @@ A game controller or wheel works on the computer running the game. Browsers bloc
 
 ## Run from the source
 
-Needs [Node.js](https://nodejs.org) 22 or newer: `npm install`, then `npm run play`, and open `http://localhost:5200`.
+Needs [Node.js](https://nodejs.org) 22 or newer: `npm install`, then `npm run play`, and open `http://localhost:5200`. The apps are built from `app/`: `app/mac.sh` on a Mac, `app/windows.cs` with the C# compiler in Windows.
 
 ## What is simulated
 

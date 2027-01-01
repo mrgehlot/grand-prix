@@ -16,3 +16,5 @@ server.on('upgrade', (q, s) => { const from = q.headers.origin; if (from && !fri
 setInterval(() => { for (const room of rooms.all.values()) for (const p of room.players.values()) { if (Date.now() - p.ws.alive > 30000) p.ws.close(); else p.ws.ping(); } }, 5000).unref();
 server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is busy. The game may already be running: open http://localhost:${PORT}` : e.message); process.exit(1); });
 server.listen(PORT, ALONE ? '127.0.0.1' : undefined, () => { console.log(`\n  Grand Prix is running.\n\n  You:      http://localhost:${PORT}`); for (const a of addresses()) console.log(`  Friends:  http://${a}:${PORT}   (same Wi-Fi)`); console.log('\n  Keep this window open while you play. Ctrl+C stops it.\n'); });
+// Inside the Mac or Windows app: when the app goes away, for whatever reason, so does this.
+if (process.env.GP_APP) process.stdin.on('end', () => process.exit(0)).on('error', () => process.exit(0)).resume();
