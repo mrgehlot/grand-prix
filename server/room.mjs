@@ -1,7 +1,10 @@
 // The race room: lobby, lights, computer drivers, order and results. Players simulate their own car; the room simulates the rest.
-import fs from 'node:fs'; import { Track } from '../src/sim/track.js'; import { breeze, Racer, wake } from '../src/sim/body.js'; import { Driver, plan, aiSteer } from '../src/sim/ai.js'; import { Laps } from '../src/sim/laps.js'; import { GRID, COMPOUNDS, cleanSetup } from '../src/sim/data.js'; import { F, KIND, pack, unpack, snap } from '../src/net/wire.js';
-const track = new Track(JSON.parse(fs.readFileSync(new URL('../src/data/spa.json', import.meta.url)))), plans = {}; const planFor = g => plans[g] ||= plan(track, g);
-const clamp = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), now = () => performance.now() / 1000;
+// Runs on the computer that hosts, and in the web version inside the player's own browser (src/net/solo.js).
+import spa from '../src/data/spa.json' with { type: 'json' }; import { Track } from '../src/sim/track.js'; import { breeze, Racer, wake } from '../src/sim/body.js'; import { Driver, plan, aiSteer } from '../src/sim/ai.js'; import { Laps } from '../src/sim/laps.js'; import { GRID, COMPOUNDS, cleanSetup } from '../src/sim/data.js'; import { F, KIND, pack, unpack, snap } from '../src/net/wire.js';
+const track = new Track(spa), plans = {}; const planFor = g => plans[g] ||= plan(track, g);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), now = () => (held ?? performance.now() / 1000) - lost; let held = null, lost = 0;
+/** stop the clock, and with it every room here; only used when the one player is in this same browser */
+export const hold = v => { const t = performance.now() / 1000; if (v) held ??= t; else if (held !== null) { lost += t - held; held = null; } };
 export const DEFAULTS = { mode: 'race', laps: 3, ai: 11, level: 92, weather: 'dry', time: 'afternoon', wear: 3, equal: true, damage: true, contact: true, order: 'random' };
 export class Room {
   constructor(code = '') { this.code = code; this.open = false; this.title = ''; this.players = new Map(); this.next = 1; this.cfg = { ...DEFAULTS }; this.phase = 'lobby'; this.cars = new Map(); this.results = []; this.last = now(); this.tick = 0; this.bests = {}; this.timer = setInterval(() => this.loop(), 8); this.timer.unref?.(); }
@@ -25,7 +28,7 @@ export class Room {
     if (m.t === 'back' && (p.id === this.host || this.cfg.mode === 'practice')) { if (p.id === this.host) return this.toLobby(); }
     if (m.t === 'chat' && typeof m.text === 'string') this.say({ t: 'note', text: p.name + ': ' + m.text.slice(0, 120) });
   }
-  binary(p, b) { if (b.length < 8 + F * 8 || b[0] !== KIND.ME) return; const a = new Float64Array(F); for (let i = 0; i < F; i++) { a[i] = b.readDoubleLE(8 + i * 8); if (!Number.isFinite(a[i])) return; } const c = this.cars.get(p.id); if (c) { c.st = unpack(a); c.seen = now(); } }
+  binary(p, b) { if (b.length < 8 + F * 8 || b[0] !== KIND.ME) return; const a = new Float64Array(F), d = new DataView(b.buffer, b.byteOffset, b.byteLength); for (let i = 0; i < F; i++) { a[i] = d.getFloat64(8 + i * 8, true); if (!Number.isFinite(a[i])) return; } const c = this.cars.get(p.id); if (c) { c.st = unpack(a); c.seen = now(); } }
   begin() {
     const cfg = this.cfg, used = new Set([...this.players.values()].map(p => p.pick)), list = [...this.players.values()].map(p => ({ id: p.id, pick: p.pick, name: p.name, human: true, compound: p.compound, best: p.best }));
     const comp = cfg.weather === 'wet' ? 'inter' : null, free = GRID.map((_, k) => k).filter(k => !used.has(k)).sort(() => Math.random() - .5), nAI = cfg.mode === 'practice' ? Math.min(cfg.ai, 21) : Math.min(cfg.ai, 22 - list.length);
@@ -48,7 +51,7 @@ export class Room {
   /** once everybody has asked to skip the opening, the lights come on */
   hurry() { const t = now(); if (this.phase !== 'race' || !this.lightsAt || t > this.lightsAt - 1.2 || ![...this.players.values()].every(p => p.skip || !this.cars.has(p.id))) return; const d = this.lightsAt - t - .9; this.lightsAt -= d; this.goAt -= d; for (const c of this.cars.values()) if (c.laps) c.laps.t0 = this.goAt; this.say({ t: 'lights', at: this.lightsAt, go: this.goAt, now: t, again: true }); }
   loop() {
-    const t = now(), dt = Math.min(.1, t - this.last); this.last = t; this.tick++; if (!this.cars.size) return;
+    if (held !== null) return; const t = now(), dt = Math.min(.1, t - this.last); this.last = t; this.tick++; if (!this.cars.size) return;
     if (this.phase === 'load' && ([...this.players.values()].every(p => p.loaded) || t - this.t0 > 25)) { this.phase = 'race'; if (this.cfg.mode === 'race') { this.lightsAt = t + 7.4; this.goAt = this.lightsAt + 5 + .4 + Math.random() * 2.2; } else { this.lightsAt = null; this.goAt = t; } this.say({ t: 'lights', at: this.lightsAt, go: this.goAt, now: t }); for (const c of this.cars.values()) if (c.laps) { c.laps.t0 = this.goAt; } }
     const list = [...this.cars.values()]; for (const c of list) if (c.st) { const e = Math.min(.15, Math.max(0, t - c.st.t)); c.px = c.st.x + c.st.vx * e; c.pz = c.st.z + c.st.vz * e; c.v = Math.hypot(c.st.vx, c.st.vz); c.prog = c.st.prog; c.pl = track.locate(c.px, c.pz, c.pl || {}); }
     const live = this.goAt && t >= this.goAt && this.phase !== 'load', aw = list.filter(c => c.st).map(c => ({ c, x: c.px, z: c.pz, psi: c.st.psi, v: c.v }));
@@ -59,5 +62,5 @@ export class Room {
       const ev = c.laps.update(t, r.loc.s, r.car.speed, 0, dt); if (ev?.type === 'lap') r.car.recharged = 0; if (live && ev?.type === 'lap') this.lapDone(c, { ...ev, valid: true }); c.st = snap(r, t, c.laps.prog, c.done); }
     if (this.tick % 4 === 0) this.cast(t); if (this.tick % 60 === 0) { this.checkEnd(); for (const c of list) if (c.human && !c.done && this.phase === 'race' && this.cfg.mode === 'race' && t - c.seen > 20) this.finish(c, true); }
   }
-  cast(t) { const list = [...this.cars.values()].filter(c => c.st), b = Buffer.alloc(16 + list.length * (4 + F * 4)), base = Math.floor(t); b[0] = KIND.ALL; b.writeUInt16LE(list.length, 2); b.writeDoubleLE(base, 8); const a = new Float64Array(F); let o = 16; for (const c of list) { pack(c.st, a); a[0] -= base; b.writeUInt32LE(c.id, o); o += 4; for (let i = 0; i < F; i++, o += 4) b.writeFloatLE(a[i], o); } for (const p of this.players.values()) if (p.ws.backlog < 60000) p.ws.send(b); }
+  cast(t) { const list = [...this.cars.values()].filter(c => c.st), b = new Uint8Array(16 + list.length * (4 + F * 4)), d = new DataView(b.buffer), base = Math.floor(t); b[0] = KIND.ALL; d.setUint16(2, list.length, true); d.setFloat64(8, base, true); const a = new Float64Array(F); let o = 16; for (const c of list) { pack(c.st, a); a[0] -= base; d.setUint32(o, c.id, true); o += 4; for (let i = 0; i < F; i++, o += 4) d.setFloat32(o, a[i], true); } for (const p of this.players.values()) if (p.ws.backlog < 60000) p.ws.send(b); }
 }

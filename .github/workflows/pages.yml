@@ -1,0 +1,27 @@
+# Publishes the website (site/) at the root of GitHub Pages and the browser version of the game at /play/.
+name: Website
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'src/**', 'web/**', 'public/**', 'server/room.mjs', 'index.html', 'vite.config.js', 'package*.json', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.out.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:web
+      - run: |
+          mkdir -p _site
+          if [ -f site/index.html ]; then cp -R site/. _site/; else echo '<!doctype html><meta http-equiv="refresh" content="0;url=play/"><title>Grand Prix</title>' > _site/index.html; fi
+          rm -rf _site/play && mv dist-web _site/play
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: out
+        uses: actions/deploy-pages@v4

@@ -17,5 +17,5 @@
 </svg>
 <script>
 // a kerb running towards you
-const k = document.getElementById('kerb'); for (let i = -5; i < 5; i++) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), t = x => 512 + x * 128, b = x => 512 + x * 210; p.setAttribute('d', `M${t(i)} 716L${t(i + 1)} 716L${b(i + 1)} 930L${b(i)} 930Z`); p.setAttribute('fill', i % 2 ? '#d8232a' : '#eef1ee'); k.append(p); }
+const k = document.getElementById('kerb'); for (let i = -5; i < 5; i++) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), t = x => 512 + x * 128, b = x => 512 + x * 275.1; p.setAttribute('d', `M${t(i)} 716L${t(i + 1)} 716L${b(i + 1)} 1100L${b(i)} 1100Z`); p.setAttribute('fill', i % 2 ? '#d8232a' : '#eef1ee'); k.append(p); }
 </script>

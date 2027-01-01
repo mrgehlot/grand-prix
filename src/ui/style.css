@@ -124,3 +124,10 @@ input::placeholder { color: #77868a; opacity: 1; }
   .t-arr > div { width: 70px; height: 68px; } .t-arr svg { width: 30px; } .auto .t-ped .t-brk { width: 78px; height: 74px; } .t-ped span { font-size: 12px; } .auto .t-side { bottom: calc(var(--sb) + 104px); } .auto .t-side [data-t=over] { width: 78px; min-height: 38px; font-size: 11.5px; }
   .is-touch .dash, .is-touch.pedals .dash { bottom: calc(var(--sb) + 104px); transform: scale(.48); } .is-touch .tower { transform: scale(.56); }
 }
+
+/* ---- the web version: how to race friends, how to keep the game on the phone */
+.steps { list-style: none; padding: 0; counter-reset: s; display: grid; gap: 10px; margin: 8px 0 16px; font-size: 14px; line-height: 1.35; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 22px 1fr; }
+.steps li::before { content: counter(s); font: 700 19px/1 var(--cond); color: var(--yellow); }
+.is-touch .steps { font-size: 12.5px; gap: 7px; margin: 5px 0 10px; }
+.is-touch .steps li::before { font-size: 17px; }
