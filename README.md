@@ -4,7 +4,7 @@
 
 ![A red car on the wet grid at Spa, its tyres mirrored in the road](docs/hero.jpg)
 
-[**Download for Mac or Windows**](../../releases/latest) · [Race with friends](#race-with-friends-on-the-same-wi-fi) · [Controls](#controls) · [How it works](#how-it-works)
+[**Website and trailers**](https://mrgehlot.github.io/grand-prix/) · [**Download for Mac or Windows**](../../releases/latest) · [**Play in your browser**](https://mrgehlot.github.io/grand-prix/play/) · [Race with friends](#race-with-friends-on-the-same-wi-fi) · [Controls](#controls) · [How it works](#how-it-works)
 
 <img src="docs/race.gif" width="100%" alt="Filmed in the game: on track, from above and in the rain">
 
@@ -26,6 +26,10 @@
 3. The first time, your computer warns that the game is not signed by a registered developer. `Read me first.txt` in the folder has the steps.
 
 The game runs in its own window, and closing that window stops it.
+
+## Play on your phone
+
+Open [the browser version](https://mrgehlot.github.io/grand-prix/play/) and press **Start race**. **Add to Home Screen** gives it an icon and the whole screen, and after the first visit it also works without internet. It is for races against the computer: a website is not allowed to open a friend's race on your Wi-Fi. To join one, scan the code on the host's screen with your phone's camera.
 
 ## Race with friends on the same Wi-Fi
 
