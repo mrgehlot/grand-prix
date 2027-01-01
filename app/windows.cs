@@ -41,7 +41,7 @@ static class GrandPrix {
   static Process Window(string url) {
     foreach (var name in new[] { "msedge.exe", "chrome.exe" }) foreach (var root in new[] { Registry.LocalMachine, Registry.CurrentUser }) using (var k = root.OpenSubKey("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\" + name)) {
       var exe = k == null ? null : k.GetValue(null) as string; if (exe == null || !File.Exists(exe = exe.Trim('"'))) continue;
-      return Process.Start(new ProcessStartInfo(exe, "--app=" + url + " --user-data-dir=\"" + Path.Combine(Keep, "Window") + "\" --no-first-run --no-default-browser-check --start-maximized --autoplay-policy=no-user-gesture-required --disable-features=Translate --disable-background-mode --disable-backgrounding-occluded-windows") { UseShellExecute = false });
+      return Process.Start(new ProcessStartInfo(exe, "--app=" + url + " --user-data-dir=\"" + Path.Combine(Keep, "Window") + "\" --no-first-run --no-default-browser-check --start-maximized --autoplay-policy=no-user-gesture-required --disable-features=Translate --disable-background-mode --force_high_performance_gpu --force-high-performance-gpu --ignore-gpu-blocklist --enable-gpu-rasterization --disable-backgrounding-occluded-windows") { UseShellExecute = false });
     }
     return null;
   }

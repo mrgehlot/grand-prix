@@ -131,3 +131,4 @@ input::placeholder { color: #77868a; opacity: 1; }
 .steps li::before { content: counter(s); font: 700 19px/1 var(--cond); color: var(--yellow); }
 .is-touch .steps { font-size: 12.5px; gap: 7px; margin: 5px 0 10px; }
 .is-touch .steps li::before { font-size: 17px; }
+.soft { left: 0; right: 0; top: calc(var(--st) + 70px); text-align: center; text-shadow: 0 1px 6px #000; } .soft[hidden] { display: none; }
