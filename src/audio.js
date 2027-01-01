@@ -1,4 +1,4 @@
-// All sound is made here, nothing is recorded. The engine is built the way the real one makes noise: six exhaust pulses per cycle
+// All sound is made here except the voices (commentary.js). The engine is built the way the real one makes noise: six exhaust pulses per cycle
 // at a 90-degree V6's uneven 90/150 spacing, sent down two pipes that echo them, at several engine speeds that are blended as you rev.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, FIRE = [0, 90, 240, 330, 480, 570].map(a => a / 720);
 /** One steady engine speed, as a loop that joins itself perfectly: the pipes are run twice and the settled second pass is kept. */
@@ -12,7 +12,7 @@ export function engineLoop(sr, rpm, load, seed = 1) {
 }
 const ON = [4200, 5600, 7200, 8800, 10200, 11400, 12600], OFF = [4200, 6600, 9200, 12000];
 export class Sound {
-  constructor() { this.ok = false; this.vol = .7; this.radio = true; this.said = []; this.lift = 0; }
+  constructor() { this.ok = false; this.vol = .7; this.duck = 1; this.lift = 0; }
   start() { if (this.ok) { this.c.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.c = new C(), sr = c.sampleRate; this.ok = true; const comp = c.createDynamicsCompressor(); comp.threshold.value = -15; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .16; this.master = c.createGain(); this.master.gain.value = this.vol; this.master.connect(comp); comp.connect(c.destination); this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(this.master);
     const buf = d => { const b = c.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); return b; }, G = (v = 0, to = this.bus) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }; this.noise = this.hiss();
     // the circuit answers back: a long wash off the trees, and a quick slap off each barrier
@@ -29,7 +29,7 @@ export class Sound {
   set(p, v, t = .03) { p.setTargetAtTime(v, this.c.currentTime, t); }
   blend(bank, rpm, gain, t) { let k = 0; while (k < bank.length - 2 && rpm > bank[k + 1].rpm) k++; const f = clamp((rpm - bank[k].rpm) / (bank[k + 1].rpm - bank[k].rpm), 0, 1); bank.forEach((b, i) => { const g = i === k ? Math.cos(f * 1.5708) : i === k + 1 ? Math.sin(f * 1.5708) : 0; this.set(b.g.gain, g * gain, t); this.set(b.s.playbackRate, clamp(rpm / b.rpm, .3, 2.5), .010); }); }
   /** me: car state; near: [{dist, side, rel (closing speed), rpm, thr}] */
-  update(live, me, near, inside) { if (!this.ok) return; this.set(this.bus.gain, live ? 1 : 0, .12); if (!live) return; const S = (a, b, t) => this.set(a, b, t), th = me.thr, v = me.v, now = this.c.currentTime, cut = me.shift ? .22 : 1, rpm = Math.max(3800, me.rpm);
+  update(live, me, near, inside) { if (!this.ok) return; this.set(this.bus.gain, live ? this.duck : 0, .12); if (!live) return; const S = (a, b, t) => this.set(a, b, t), th = me.thr, v = me.v, now = this.c.currentTime, cut = me.shift ? .22 : 1, rpm = Math.max(3800, me.rpm);
     this.blend(this.on, rpm, (.05 + th * .40) * cut, .016); this.blend(this.offL, rpm, (.30 - th * .22) * (rpm > 4600 ? 1 : .7), .028); S(this.tone.frequency, (inside ? 5200 : 8200) + th * 5200, .04); S(this.body.gain, inside ? 7 : 2.5, .1);
     // lifting off burns what is left in the pipes
     if (th > .6) this.hot = Math.min(1, (this.hot || 0) + .02); if (th < .08 && rpm > 7000 && this.hot > .2) { if (now > (this.pop || 0)) { this.pop = now + .035 + Math.random() * .16 / this.hot; this.burst(500 + Math.random() * 1500, .035 + Math.random() * .05, .16 + Math.random() * .32 * this.hot, 1.1, 'bandpass', this.eng); this.hot *= .84; } }
@@ -42,7 +42,5 @@ export class Sound {
   burst(f, len, g, q = 1, type = 'bandpass', to = this.master) { if (!this.ok) return; const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), v = c.createGain(); s.buffer = this.noise; b.type = type; b.frequency.value = f; b.Q.value = q; v.gain.setValueAtTime(g, c.currentTime); v.gain.exponentialRampToValueAtTime(.0008, c.currentTime + len); s.connect(b); b.connect(v); v.connect(to); s.start(0, Math.random() * 2, len + .05); }
   shift(up) { this.burst(up ? 1700 : 900, .06, up ? .34 : .24, 1.2); this.burst(140, .09, up ? .35 : .22, 1, 'lowpass'); if (!up) { this.burst(420, .13, .30, 1.5); this.burst(1100, .05, .2, 1); } } hit(h) { this.burst(190, .35, clamp(h * .09, .1, 1.1), .6, 'lowpass'); this.burst(2600, .14, clamp(h * .05, .05, .5), .8); this.burst(760, .22, clamp(h * .05, .05, .6), 3); } scrape() { this.burst(3600, .08, .12, 2); }
   beep(f = 880, len = .12, g = .12) { if (!this.ok) return; const c = this.c, o = c.createOscillator(), v = c.createGain(); o.frequency.value = f; v.gain.setValueAtTime(g, c.currentTime); v.gain.exponentialRampToValueAtTime(.0008, c.currentTime + len); o.connect(v); v.connect(this.master); o.start(); o.stop(c.currentTime + len); }
-  /** Race engineer. Only voices that live on this computer are used, so nothing is sent anywhere. */
-  say(text, urgent) { const sy = window.speechSynthesis; this.said.push(text); if (!this.radio || this.vol <= 0 || !sy) return; if (sy.speaking || sy.pending) { if (!urgent) return; sy.cancel(); } const V = sy.getVoices().filter(v => v.localService && /^en/.test(v.lang)), v = V.find(v => /Daniel|Oliver|Arthur|George/.test(v.name)) || V.find(v => v.lang === 'en-GB') || V[0]; if (!v) return; this.beep(1250, .07, .05); this.burst(2400, .16, .07, 1.5); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.rate = 1.12; u.volume = clamp(this.vol * 1.25, 0, 1); u.onend = () => this.burst(2400, .1, .06, 1.5); sy.speak(u); }
   setVol(v) { this.vol = v; if (this.ok) this.set(this.master.gain, v); }
 }
