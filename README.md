@@ -6,7 +6,7 @@
 
 [**Download for Mac or Windows**](../../releases/latest) · [Race with friends](#race-with-friends-on-the-same-wi-fi) · [Controls](#controls) · [How it works](#how-it-works)
 
-![Filmed in the game: on track, from above and in the rain](docs/race.gif)
+<img src="docs/race.gif" width="100%" alt="Filmed in the game: on track, from above and in the rain">
 
 - **22 cars, 11 teams, one real circuit.** Spa is built from open map data and measured heights, with the forest around it.
 - **Physics worth learning.** Tyres heat up and wear, the air behind a rival costs you grip, and the battery has to last the lap.
