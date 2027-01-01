@@ -14,11 +14,11 @@ export class Racer {
     e.grade = g * along + sl * across; e.bank = -(sl * along - g * across); e.kv = t.at(t.kv, L) * along * along; e.cosG = 1 / Math.sqrt(1 + g * g);
     this.phase += c.speed * DT * 2;
     for (let i = 0; i < 4; i++) { const f = i < 2, lx = f ? a : -b, ly = (i % 2 ? -1 : 1) * (f ? SPEC.tf : SPEC.tr) / 2, x = c.x + s * lx + co * ly, z = c.z + co * lx - s * ly, w = t.locate(x, z, this.wl[i]), sf = t.under(w.i, w.d); c.surf[i] = sf; if (sf < 2) { const o = Math.abs(w.d - t.at(t.line, w)) - Math.abs(ly), k = clamp((o - 1.5) / 3.2, 0, 1); e.dust[i] = e.wet > .3 ? .03 * (1 - k) : .03 * k; } else e.dust[i] = 0; if (sf >= 2) off++;
-      const bm = [.0005, .011, .001, .012, .016][sf], ph = w.s * (sf === 1 ? 6.2 : sf === 0 ? 1.1 : 1.9); const tgt = bm * (sf === 1 ? .7 + .3 * Math.sin(ph) : Math.sin(ph + i) * Math.sin(ph * .37)); const fl = c.flat[i]; e.bump[i] += (tgt + (fl > .01 ? fl * .004 * Math.max(0, Math.cos(c.dist / .355 + i) - .6) * 2.5 : 0) - e.bump[i]) * .25; }
+      const bm = BUMP[sf], ph = w.s * (sf === 1 ? 6.2 : sf === 0 ? 1.1 : 1.9); const tgt = bm * (sf === 1 ? .7 + .3 * Math.sin(ph) : Math.sin(ph + i) * Math.sin(ph * .37)); const fl = c.flat[i]; e.bump[i] += (tgt + (fl > .01 ? fl * .004 * Math.max(0, Math.cos(c.dist / .355 + i) - .6) * 2.5 : 0) - e.bump[i]) * .25; }
     this.off = off; this.slopeAcross = sl; this.heading = along;
   }
   walls() {
-    const t = this.track, c = this.car, s = Math.sin(c.psi), co = Math.cos(c.psi);
+    const t = this.track, c = this.car; if (Math.abs(this.loc.d) + 4.5 < t.clear[this.loc.i]) return; const s = Math.sin(c.psi), co = Math.cos(c.psi);
     for (const [lx, ly] of CORNERS) { const x = c.x + s * lx + co * ly, z = c.z + co * lx - s * ly, o = this.probe || (this.probe = {}); o.i = this.loc.i; t.locate(x, z, o); const lim = o.d > 0 ? t.at(t.bl, o) : t.at(t.br, o), pen = Math.abs(o.d) - lim; if (pen <= 0) continue;
       const sd = o.d > 0 ? 1 : -1, tx = t.at(t.tx, o), tz = t.at(t.tz, o), nx = -tz * sd, nz = tx * sd; c.x += nx * pen; c.z += nz * pen; this.bounce(nx, nz, lx, ly, .22, .35); }
   }
@@ -38,6 +38,6 @@ export class Racer {
   }
   get vel() { const c = this.car, s = Math.sin(c.psi), co = Math.cos(c.psi); return [c.vx * s + c.vy * co, c.vx * co - c.vy * s]; }
 }
-const CORNERS = [[2.7, .95], [2.7, -.95], [-2.5, .95], [-2.5, -.95]], BOX = [[2.62, .97], [2.62, -.97], [-2.62, .97], [-2.62, -.97]]; void SURF;
+const BUMP = [.0005, .011, .001, .012, .016], CORNERS = [[2.7, .95], [2.7, -.95], [-2.5, .95], [-2.5, -.95]], BOX = [[2.62, .97], [2.62, -.97], [-2.62, .97], [-2.62, -.97]]; void SURF;
 /** Tow and dirty air from the cars ahead. cars: [{x,z,psi,v}] */
 export function wake(x, z, psi, v, cars, out) { let drag = 0, df = 0; if (v > 25) for (const o of cars) { const s = Math.sin(o.psi), c = Math.cos(o.psi), dx = x - o.x, dz = z - o.z, back = -(dx * s + dz * c); if (back < 3 || back > 75) continue; const side = Math.abs(dx * c - dz * s), w = 1.3 + back * .035, k = Math.exp(-((side / w) ** 2)) * Math.min(1, o.v / 50); drag = Math.max(drag, .34 * k * Math.exp(-back / 38)); df = Math.max(df, .30 * k * Math.exp(-back / 24)); } out.drag = drag; out.df = df; return out; }
