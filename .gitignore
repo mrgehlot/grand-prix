@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-next/
+shots/
+release/
+.impeccable/
+.DS_Store
+*.log
+.env*

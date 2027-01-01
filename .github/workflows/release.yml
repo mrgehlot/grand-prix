@@ -1,0 +1,64 @@
+# Builds the ready-to-play downloads on a version tag, starts each one on a real Mac and Windows machine, then publishes them.
+name: Downloads
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm test && npm run build
+      - name: Get Node.js from nodejs.org and check it against the published sums
+        run: |
+          set -eu
+          V=$(node -v); B=https://nodejs.org/dist/$V; mkdir -p /tmp/n && cd /tmp/n
+          curl -fsSO $B/SHASUMS256.txt
+          for f in node-$V-darwin-arm64.tar.gz node-$V-darwin-x64.tar.gz node-$V-win-x64.zip; do curl -fsSO $B/$f; grep " $f\$" SHASUMS256.txt | sha256sum -c -; case $f in *.zip) unzip -q $f;; *) tar xzf $f;; esac; done
+          mkdir mac windows
+          cp node-$V-darwin-arm64/bin/node mac/node-arm64; cp node-$V-darwin-x64/bin/node mac/node-x86_64; cp node-$V-darwin-arm64/LICENSE "mac/Node.js licence.txt"
+          cp node-$V-win-x64/node.exe windows/; cp node-$V-win-x64/LICENSE "windows/Node.js licence.txt"
+      - run: |
+          node tools/package.mjs mac /tmp/n/mac && node tools/package.mjs windows /tmp/n/windows
+          (cd release/mac && zip -qr ../Grand-Prix-Mac.zip "Grand Prix") && (cd release/windows && zip -qr ../Grand-Prix-Windows.zip "Grand Prix") && ls -la release
+      - uses: actions/upload-artifact@v4
+        with: { name: downloads, path: release/*.zip }
+  mac:
+    needs: build
+    strategy: { matrix: { os: [macos-15, macos-15-intel] } }
+    runs-on: '${{ matrix.os }}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: downloads }
+      - run: |
+          unzip -q Grand-Prix-Mac.zip && mv "Grand Prix" "/tmp/Grand Prix"
+          GP_QUIET=1 "/tmp/Grand Prix/Play.command" > /tmp/game.log 2>&1 &
+          "/tmp/Grand Prix/runtime/node-$(uname -m)" tools/smoke.mjs; cat /tmp/game.log
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: downloads }
+      - shell: pwsh
+        run: |
+          Expand-Archive Grand-Prix-Windows.zip C:\game
+          $env:GP_QUIET = '1'
+          Start-Process cmd -ArgumentList '/c', '"C:\game\Grand Prix\Play.bat"'
+          & 'C:\game\Grand Prix\runtime\node.exe' tools/smoke.mjs
+          if ($LASTEXITCODE) { exit 1 }
+  publish:
+    needs: [mac, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: downloads }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" *.zip --repo "$GITHUB_REPOSITORY" --title "Grand Prix $GITHUB_REF_NAME" --notes "**Mac:** Grand-Prix-Mac.zip. **Windows:** Grand-Prix-Windows.zip. Unzip, then open Play. Nothing else to install; the steps for the first start are in Read me first.txt."

@@ -1,0 +1,13 @@
+// Lays out the ready-to-play folders in release/: node tools/package.mjs <mac|windows> <runtime folder>. Run `npm run build` first.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('..', import.meta.url)), [os, runtime] = process.argv.slice(2), out = path.join(root, 'release', os, 'Grand Prix');
+if (!['mac', 'windows'].includes(os) || !runtime) { console.error('node tools/package.mjs <mac|windows> <runtime folder>'); process.exit(1); }
+fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+for (const f of ['dist', 'server', 'src/sim', 'src/net', 'src/data', os === 'mac' ? 'Play.command' : 'Play.bat']) fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
+fs.cpSync(runtime, path.join(out, 'runtime'), { recursive: true });
+fs.writeFileSync(path.join(out, 'package.json'), '{ "name": "grand-prix", "private": true, "type": "module" }\n');
+const lic = n => `\n\n${n}\n${'='.repeat(n.length)}\n` + fs.readFileSync(path.join(root, 'node_modules', n, fs.readdirSync(path.join(root, 'node_modules', n)).find(f => /^licen[sc]e/i.test(f))), 'utf8');
+fs.writeFileSync(path.join(out, 'Credits.txt'), 'Circuit layout: OpenStreetMap contributors (ODbL, openstreetmap.org/copyright). Track heights: SPW, Relief de la Wallonie MNT 2021-2022. Hills: EU-DEM, Copernicus.\nUnofficial fan project, not connected to Formula 1 or the teams.\nNode.js is included in the runtime folder with its own licence.' + lic('three') + lic('qrcode'));
+const first = os === 'mac' ? 'Double-click Play.command.\n\nThe first time, macOS may say it cannot check the file, because the game is not signed by a registered developer. If you are happy to run it, open System Settings, Privacy & Security, scroll down and choose Open Anyway.\nIf macOS asks whether node may accept incoming connections, choose Allow, or friends cannot join.' : 'Unzip the whole folder first, then double-click Play.bat.\n\nThe first time, Windows may show a blue warning, because the game is not signed by a registered developer. If you are happy to run it, choose More info, then Run anyway.\nIf Windows asks about network access for Node.js, allow private networks, or friends cannot join.';
+fs.writeFileSync(path.join(out, 'Read me first.txt'), (`Grand Prix\n\n${first}\n\nYour browser opens the game. Keep the other window open while you play; closing it stops the game.\n\nFriends on the same Wi-Fi who also have the game see a Join button in their menu. Friends without it, phones too, scan the code in your menu.\n`).replace(/\n/g, os === 'windows' ? '\r\n' : '\n'));
+console.log(out);

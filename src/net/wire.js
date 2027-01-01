@@ -1,0 +1,8 @@
+// Car state on the wire: one fixed block of floats each, so 22 cars at 30 a second stays tiny.
+export const F = 20, KIND = { ME: 1, ALL: 2 };
+export const FLAG = { BRAKE: 1, STRAIGHT: 2, OVER: 4, HARVEST: 8, OFF: 16, GHOST: 32, DONE: 64 };
+/** fields: t, x, z, psi, vx, vz, r, steer, thr, brk, rpm, gear, pitch, roll, heave, soc, flags, prog, wheelslip, wing */
+export const pack = (o, a, k = 0) => { a[k] = o.t; a[k + 1] = o.x; a[k + 2] = o.z; a[k + 3] = o.psi; a[k + 4] = o.vx; a[k + 5] = o.vz; a[k + 6] = o.r; a[k + 7] = o.steer; a[k + 8] = o.thr; a[k + 9] = o.brk; a[k + 10] = o.rpm; a[k + 11] = o.gear; a[k + 12] = o.pitch; a[k + 13] = o.roll; a[k + 14] = o.heave; a[k + 15] = o.soc; a[k + 16] = o.flags; a[k + 17] = o.prog; a[k + 18] = o.slip; a[k + 19] = o.wing; return a; };
+export const unpack = (a, k = 0) => ({ t: a[k], x: a[k + 1], z: a[k + 2], psi: a[k + 3], vx: a[k + 4], vz: a[k + 5], r: a[k + 6], steer: a[k + 7], thr: a[k + 8], brk: a[k + 9], rpm: a[k + 10], gear: a[k + 11], pitch: a[k + 12], roll: a[k + 13], heave: a[k + 14], soc: a[k + 15], flags: a[k + 16], prog: a[k + 17], slip: a[k + 18], wing: a[k + 19] });
+/** What a simulated racer looks like to everyone else. */
+export function snap(racer, t, prog, done) { const c = racer.car, v = racer.vel, s = Math.max(c.slip[0], c.slip[1], c.slip[2], c.slip[3]); return { t, x: c.x, z: c.z, psi: c.psi, vx: v[0], vz: v[1], r: c.r, steer: c.delta, thr: c.thr, brk: c.brk, rpm: c.rpm, gear: c.gear, pitch: c.pitch, roll: c.roll, heave: c.heave, soc: c.soc / 4e6, prog, slip: s, wing: c.wing, flags: (c.brk > .03 ? 1 : 0) | (c.straight > .5 ? 2 : 0) | (c.over ? 4 : 0) | (c.kPower < -1e4 ? 8 : 0) | (racer.off >= 3 ? 16 : 0) | (racer.ghost ? 32 : 0) | (done ? 64 : 0) }; }

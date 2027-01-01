@@ -1,0 +1,15 @@
+{
+  "name": "grand-prix",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "serve": "node server/server.mjs",
+    "play": "vite build && node server/server.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": { "qrcode": "^1.5.4", "three": "^0.188.0" },
+  "devDependencies": { "playwright-core": "^1.66.1", "vite": "^8.4.6", "vitest": "^5.1.2" }
+}
