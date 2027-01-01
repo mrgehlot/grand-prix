@@ -1,8 +1,23 @@
 # Grand Prix
 
-A Formula 1 race for friends on the same Wi-Fi: the 2027 teams and drivers at Spa-Francorchamps, in the browser, on computers and phones.
+**A realistic Formula 1 race for you and your friends on the same Wi-Fi.** The 2027 teams and drivers at Spa-Francorchamps, on Mac, Windows and phones. No account, no central server, nothing to install for friends who join.
 
-![A car on the wet grid at Spa](docs/menu.jpg)
+![A red car on the wet grid at Spa, its tyres mirrored in the road](docs/hero.jpg)
+
+[**Download for Mac or Windows**](../../releases/latest) · [Race with friends](#race-with-friends-on-the-same-wi-fi) · [Controls](#controls) · [How it works](#how-it-works)
+
+![Filmed in the game: on track, from above and in the rain](docs/race.gif)
+
+- **22 cars, 11 teams, one real circuit.** Spa is built from open map data and measured heights, with the forest around it.
+- **Physics worth learning.** Tyres heat up and wear, the air behind a rival costs you grip, and the battery has to last the lap.
+- **Rain that changes the race.** Wet roads reflect the cars, the spray hides them, and you need different tyres.
+- **Play on what you have.** A friend scans a code and races from their phone's browser.
+- **A commentator and a race engineer** who react to what happens, with 939 recorded lines.
+
+| | |
+| --- | --- |
+| ![Chasing a rival through a corner](docs/chase.jpg) | ![The view from the cockpit at 307 km/h](docs/cockpit.jpg) |
+| ![A blue car at full speed beside the forest](docs/car.jpg) | ![A red car on a soaked road](docs/rain.jpg) |
 
 ## Download and play
 
@@ -44,21 +59,65 @@ Press or tap twice to skip the opening animation. With friends, it skips when ev
 
 A game controller or wheel works on the computer running the game. Browsers block controllers on plain `http` addresses, so friends use the keyboard.
 
+## How it works
+
+Plain JavaScript and WebGL, with two libraries in the game: [three.js](https://threejs.org) for drawing and one that makes the QR code. Everything else here was written for it, from the tyre model to the WebSocket server.
+
+```mermaid
+flowchart LR
+  subgraph host["Computer that hosts"]
+    room["Race room<br/>lights, order, computer drivers"]
+    a["Player 1<br/>drives their own car"]
+  end
+  b["Player 2, own copy"]
+  c["Player 3, phone browser"]
+  a <--> room
+  b <-->|"Wi-Fi"| room
+  c <-->|"Wi-Fi"| room
+```
+
+**Racing together.** Each player's device simulates their own car, so steering answers at once. The host's room simulates the computer drivers, keeps the order and sends every car 30 times a second. The other cars are then moved forward to the present moment, so that everyone sees the same race. Copies of the game find each other with a short hello on the local network (`server/`, `src/net/`).
+
+**The car.** The physics runs 480 times a second, with the same code in the browser and in the room (`src/sim/car.js`):
+
+- Four tyres with slip, load, heat, pressure, camber and wear. Off the racing line the road is dusty, grass and gravel stick to the tyres, and locked wheels wear flat spots.
+- Front and rear wing and floor downforce that changes with ride height, plus drag, tow, dirty air and wind. A sliding car loses downforce.
+- Springs, dampers, anti-roll bars, a differential, eight gears, and brakes with heat and balance.
+- A 420 kW engine with a 300 kW electric motor, a 4 MJ battery, braking recovery, a 350 kW overtake mode, and wings that open on the straights.
+
+Computer drivers use the same car.
+
+**The picture.** Light is traced through what the camera can see (`src/render/post.js`): wet-road reflections, contact shadows, bounced light and sun shafts, with live reflections on the paint and working mirrors. The car was modelled in Blender, the textures are made when the game loads, and 22,000 trees stand where the map has woods. The picture size adapts to keep the game smooth. Settings: Phone, Fast, Balanced, Best.
+
+**The sound.** The engine (`src/audio.js`) is built from exhaust pulses; nothing is recorded. The voices (`src/commentary.js`) pick their lines from what happens in the race.
+
+**The apps.** The Mac app is a small Swift window and the Windows app a small C# launcher (`app/`). Each release is built by GitHub Actions, then opened and closed on GitHub's Mac and Windows machines before it is published.
+
 ## Run from the source
 
-Needs [Node.js](https://nodejs.org) 22 or newer: `npm install`, then `npm run play`, and open `http://localhost:5200`. The apps are built from `app/`: `app/mac.sh` on a Mac, `app/windows.cs` with the C# compiler in Windows.
+Needs [Node.js](https://nodejs.org) 22 or newer.
 
-## What is simulated
+```sh
+npm install
+npm run play
+```
 
-Physics runs 480 times a second (`src/sim/car.js`): four tyres with slip, load, heat, pressure, camber and wear; front and rear wing and floor downforce that changes with ride height; drag, tow and dirty air; springs, dampers and anti-roll bars; brakes with heat and balance; a differential; eight gears; a 420 kW engine with a 300 kW electric motor, 4 MJ battery, braking recovery, 350 kW overtake mode and wings that open on straights. Off the racing line the road is dusty, grass and gravel stick to the tyres, locked wheels wear flat spots, the wind pushes, and a sliding car loses downforce. Computer drivers use the same car.
+Then open `http://localhost:5200`. `app/mac.sh` builds the Mac app, and `app/windows.cs` is compiled with the C# compiler in Windows.
 
-## Picture and sound
+| Check | What it does |
+| --- | --- |
+| `npm test` | Unit tests for the car, the race room and the network |
+| `node tools/laptime.mjs laps=1` | Lap time of the computer driver |
+| `node tools/race.mjs '{"laps":2}'` | A whole race without a picture |
+| `node tools/multi.mjs 3` | Three browsers racing each other, with the game running |
 
-![Racing in the rain](docs/rain-reflections.jpg)
-
-Light is traced through what the camera can see (`src/render/post.js`): wet-road reflections, contact shadows, bounced light and sun shafts, with live reflections on the paint and working mirrors. Browsers do not offer a graphics chip's own ray-tracing hardware. The engine sound (`src/audio.js`) is built from exhaust pulses; nothing is recorded. The commentator and the team radio (`src/commentary.js`) pick from 939 lines by what happens in the race. Settings: Phone, Fast, Balanced, Best.
-
-Check it yourself: `node tools/laptime.mjs laps=1` (lap time), `node tools/keys.mjs` (driven with on/off keys), `node tools/race.mjs '{"laps":2}'` (a whole race), `node tools/multi.mjs 3` (three browsers, game running), `npm test`.
+| Folder | What is in it |
+| --- | --- |
+| `src/sim` | The car, the circuit, the computer drivers |
+| `src/render` | Everything you see |
+| `src/net`, `server` | Racing together |
+| `src/ui` | Menus, race screen, touch controls |
+| `app`, `tools` | The Mac and Windows apps, checks and builders |
 
 ## Left out
 
