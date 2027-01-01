@@ -63,18 +63,7 @@ A game controller or wheel works on the computer running the game. Browsers bloc
 
 Plain JavaScript and WebGL, with two libraries in the game: [three.js](https://threejs.org) for drawing and one that makes the QR code. Everything else here was written for it, from the tyre model to the WebSocket server.
 
-```mermaid
-flowchart LR
-  subgraph host["Computer that hosts"]
-    room["Race room<br/>lights, order, computer drivers"]
-    a["Player 1<br/>drives their own car"]
-  end
-  b["Player 2, own copy"]
-  c["Player 3, phone browser"]
-  a <--> room
-  b <-->|"Wi-Fi"| room
-  c <-->|"Wi-Fi"| room
-```
+![The race room runs on the computer that hosts. Every player drives on their own device and talks to that room over Wi-Fi.](docs/network.svg)
 
 **Racing together.** Each player's device simulates their own car, so steering answers at once. The host's room simulates the computer drivers, keeps the order and sends every car 30 times a second. The other cars are then moved forward to the present moment, so that everyone sees the same race. Copies of the game find each other with a short hello on the local network (`server/`, `src/net/`).
 

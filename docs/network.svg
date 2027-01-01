@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="1200" height="430" rx="14" fill="#1d2327"/>
+<rect x="40" y="40" width="620" height="350" rx="10" fill="#283136"/>
+<text x="66" y="84" font-size="25" font-weight="600" fill="#ffd400">The computer that hosts</text>
+<g stroke="#eef1ee" stroke-width="3" fill="none" marker-start="url(#a)" marker-end="url(#a)"><path d="M288 225H352"/><path d="M640 190C710 190 720 130 788 130"/><path d="M640 260C710 260 720 310 788 310"/></g>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eef1ee"/></marker></defs>
+<g fill="#394349"><rect x="64" y="160" width="216" height="130" rx="8"/><rect x="360" y="130" width="272" height="190" rx="8"/><rect x="796" y="70" width="364" height="120" rx="8"/><rect x="796" y="250" width="364" height="120" rx="8"/></g>
+<g font-size="25" font-weight="600" fill="#fff"><text x="84" y="214">Player 1</text><text x="382" y="178">Race room</text><text x="818" y="122">Player 2</text><text x="818" y="302">Player 3</text></g>
+<g font-size="21" fill="#c9d2d2"><text x="84" y="250">Drives their car</text><text x="382" y="216">Start lights</text><text x="382" y="248">Order and results</text><text x="382" y="280">Computer drivers</text><text x="818" y="158">Has their own copy of the game</text><text x="818" y="338">Scanned the code with a phone</text></g>
+<text x="722" y="226" font-size="23" font-weight="600" fill="#ffd400">Wi-Fi</text>
+</svg>
