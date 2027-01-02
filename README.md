@@ -1,6 +1,6 @@
 # Grand Prix
 
-**A realistic Formula 1 race for you and your friends on the same Wi-Fi.** The 2027 teams and drivers at Spa-Francorchamps, on Mac, Windows and phones. No account, no central server, nothing to install for friends who join.
+**A realistic Formula 1 race for you and your friends on the same Wi-Fi.** The 2027 teams and drivers on six famous circuits, on Mac, Windows and phones. No account, no central server, nothing to install for friends who join.
 
 ![A red car on the wet grid at Spa, its tyres mirrored in the road](docs/hero.jpg)
 

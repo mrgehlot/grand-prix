@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'; import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
 // npm run build:web makes the version for the website: solo races in the browser, kept on the phone for playing offline.
-const WEB = !!process.env.VITE_WEB, about = 'Formula 1 racing at Spa-Francorchamps in your browser. Free, with 22 cars, real tyre and aero physics, and rain.';
+const WEB = !!process.env.VITE_WEB, about = 'Formula 1 racing on six famous circuits in your browser. Free, with 22 cars, real tyre and aero physics, and rain.';
 /** the page shows itself at once and brings its big parts together: see web/boot.js */
 const boot = D => { const at = D + 'index.html', A = fs.readdirSync(D + 'assets'), one = (a, z) => './assets/' + A.find(f => f.startsWith(a) && f.endsWith(z)), size = f => [f, fs.statSync(D + f).size], js = one('index-', '.js'), css = one('index-', '.css'), code = fs.readFileSync(D + 'boot.js', 'utf8').replace('/*FILES*/[]', () => JSON.stringify([size('./car.bin'), size(js), size(one('solo-room', '.js'))])).replace("/*CSS*/''", () => `'${css}'`).replace("/*MAIN*/''", () => `'${js}'`).replace(/^\/\/.*\n/, ''); fs.rmSync(D + 'boot.js');
   let h = fs.readFileSync(at, 'utf8'); h = h.replace(/<script type="module"[^>]*><\/script>/, '').replace(/<link rel="stylesheet"[^>]*>/, '').replace('</body>', () => `<script>${code}</script></body>`); fs.writeFileSync(at, h); };
