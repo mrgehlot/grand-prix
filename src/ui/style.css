@@ -4,7 +4,7 @@
 html, body { height: 100%; overflow: hidden; background: var(--asphalt); color: var(--chalk); font: 16px/1.4 var(--din); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
 #view { cursor: default; position: fixed; inset: 0; width: 100%; height: 100%; display: block; } #ui { position: fixed; inset: 0; pointer-events: none; } #ui > * { pointer-events: auto; }
 button, input { font: inherit; color: inherit; } button { cursor: pointer; border: 0; background: none; text-align: left; } button:disabled { cursor: default; } :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; } h1, h2, h3 { font-weight: 700; } small { font-size: 13px; color: var(--dim); font-weight: 400; }
-.load { position: absolute; inset: 0; background: var(--asphalt); display: grid; align-content: center; justify-items: start; padding: 0 9vw; z-index: 9; } .load b { font: 700 clamp(44px, 8vw, 120px)/.9 var(--cond); } .load span { color: var(--dim); margin-top: 10px; font-size: 20px; } .load i { margin-top: 26px; width: 220px; height: 14px; background: repeating-linear-gradient(90deg, var(--red) 0 22px, var(--chalk) 22px 44px); animation: kerb 1s linear infinite; } @keyframes kerb { to { background-position: 44px 0; } }
+
 .off { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: var(--yellow); color: var(--board); padding: 8px 18px; z-index: 10; }
 /* ---- menu: the car has the floor, everything else stands at the edge */
 #view.held { cursor: grabbing; } .menu { position: absolute; inset: 0; pointer-events: none !important; font-size: 14px; } .menu::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(12, 14, 16, .62), transparent 92px, transparent calc(100% - 150px), rgba(12, 14, 16, .66)); } .menu > * { position: absolute; } .menu header > *, .pane, .foot > * { pointer-events: auto; }
@@ -43,7 +43,7 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; borde
 .pause, .results { position: absolute; inset: 0; display: grid; align-items: center; justify-items: start; padding-left: 9vw; background: rgba(20, 25, 28, .45); z-index: 5; } .pause > div, .results > div { background: var(--asphalt); padding: 26px 30px; width: min(380px, 90vw); display: grid; gap: 4px; } .pause h2, .results h2 { font: 700 44px/1 var(--cond); } .pause p, .results p, .results small { color: var(--dim); } .pause button { padding: 9px 12px; margin: 0 -12px; font-size: 19px; } .pause button:hover { background: #2b3439; } .pause b { font-weight: 400; color: var(--yellow); }
 .results > div { width: min(560px, 92vw); max-height: 88vh; } .results ol { list-style: none; padding: 0; overflow-y: auto; max-height: 56vh; margin: 12px 0; } .results li { display: flex; align-items: center; gap: 10px; padding: 5px 8px; } .results li b { width: 24px; text-align: right; } .results li i { width: 6px; height: 30px; } .results li span { line-height: 1.1; flex: 1; } .results li small { display: block; } .results li em { font-style: normal; width: 88px; text-align: right; } .results li.me { background: var(--chalk); color: var(--board); } .results li.me small { color: #4b5658; }
 @media (max-height: 760px) { .tower li { font-size: 14px; } }
-@media (prefers-reduced-motion: reduce) { .board, .load i { animation: none; } .tower li { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .board { animation: none; } .tower li { transition: none; } }
 
 /* television start: a pit-board title card, and the race screen waits its turn */
 .hud { transition: opacity .35s; } .hud.quiet > :not(.perf) { opacity: 0; }
@@ -132,3 +132,5 @@ input::placeholder { color: #77868a; opacity: 1; }
 .is-touch .steps { font-size: 12.5px; gap: 7px; margin: 5px 0 10px; }
 .is-touch .steps li::before { font-size: 17px; }
 .soft { left: 0; right: 0; top: calc(var(--st) + 70px); text-align: center; text-shadow: 0 1px 6px #000; } .soft[hidden] { display: none; }
+
+.seg.many { display: grid; grid-template-columns: 1fr 1fr; }

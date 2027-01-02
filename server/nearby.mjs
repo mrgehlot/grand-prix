@@ -1,6 +1,6 @@
 // Finds other copies of the game on the same Wi-Fi. Each one says hello to the local network every second; nothing leaves it.
 import dgram from 'node:dgram'; import os from 'node:os'; import crypto from 'node:crypto';
-const TAG = 'grand-prix-spa-2', ID = crypto.randomUUID();
+const TAG = 'grand-prix-3', ID = crypto.randomUUID();
 const num = ip => ip.split('.').reduce((a, b) => a * 256 + +b, 0), str = n => [24, 16, 8, 0].map(s => Math.floor(n / 2 ** s) % 256).join('.');
 /** the broadcast address of each private network this computer is on */
 export const broadcasts = (nets = os.networkInterfaces()) => Object.values(nets).flat().filter(a => a.family === 'IPv4' && !a.internal && isLocal(a.address)).map(a => str((num(a.address) | ~num(a.netmask)) >>> 0));
