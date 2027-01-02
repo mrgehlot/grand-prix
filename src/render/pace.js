@@ -39,14 +39,15 @@ export class Pacer {
   }
 }
 
+/** when to look, in milliseconds after the last order. Not sooner: in Safari the first look waits until the orders have been read. */
+const LOOKS = [4, 6, 8, 10, 12, 14, 17, 21, 27];
 /** Asks the chip when it has finished, without waiting for it: waiting would itself cost a picture. */
 export class Fences {
-  constructor(gl) { this.gl = gl; this.q = []; this.n = 0; this.ch = new MessageChannel(); this.ch.port1.onmessage = () => this.look(); }
+  constructor(gl) { this.gl = gl; this.q = []; this.n = 0; this.look = () => { const f = this.q[this.q.length - 1]; if (f?.told) this.sweep(); }; }
   /** after the last order for a picture. t: when its first order went out. told: called with the milliseconds, for some pictures only, since looking takes a little power */
-  put(t, told) { const g = this.gl, s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return; g.flush(); this.q.push({ s, t, told: this.n++ % 5 === 0 ? told : null }); if (this.q[this.q.length - 1].told) this.ch.port2.postMessage(0); if (this.q.length > 8) this.drop(this.q.shift()); }
+  put(t, told) { const g = this.gl, s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return; g.flush(); this.q.push({ s, t, told: this.n++ % 5 === 0 ? told : null }); if (this.q[this.q.length - 1].told) for (const d of LOOKS) setTimeout(this.look, d); if (this.q.length > 8) this.drop(this.q.shift()); }
   drop(f) { this.gl.deleteSync(f.s); }
   sweep() { const g = this.gl, now = performance.now(); while (this.q.length) { const f = this.q[0], r = g.clientWaitSync(f.s, 0, 0); if (r === g.TIMEOUT_EXPIRED) break; this.drop(this.q.shift()); if (f.told && r !== g.WAIT_FAILED && now - f.t < 200) f.told(now - f.t); } }
-  look() { this.sweep(); const f = this.q.find(f => f.told); if (f && performance.now() - f.t < 60) this.ch.port2.postMessage(0); else if (f) f.told = null; }
   /** pictures handed over and not finished yet */
   get behind() { this.sweep(); return this.q.length; }
 }

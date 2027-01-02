@@ -24,7 +24,7 @@ function tools(gl) { let k = kit.get(gl); if (k !== undefined) return k; k = nul
 /** canvas in, texture out. The canvas is emptied, because its memory counts too. Where the chip has no ASTC, an ordinary texture comes back. */
 export function pack(c, aniso = 8) {
   const r = squeeze.r, gl = r?.getContext(), k = squeeze.touch && gl && !gl.isContextLost() && tools(gl); let t;
-  if (!k) { t = new THREE.CanvasTexture(c); t.onUpdate = () => { c.width = c.height = 1; t.onUpdate = null; }; } else {
+  if (!k) { t = new THREE.CanvasTexture(c); if (squeeze.touch) t.onUpdate = () => { c.width = c.height = 1; t.onUpdate = null; }; } else {
     const w = c.width, h = c.height, src = gl.createTexture(), out = gl.createTexture(), fb = gl.createFramebuffer(), n = Math.floor(Math.log2(Math.max(w, h))) + 1, mips = [];
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST); c.width = c.height = 1;
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, out); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, w + 3 >> 2, h + 3 >> 2); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out, 0);
