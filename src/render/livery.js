@@ -4,6 +4,8 @@ const W = 2048, R = 512, X = z => (z - ATLAS.z0) / ATLAS.len * W, Y = y => R - y
 const shade = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 const STYLE = { mercedes: 'fade', ferrari: 'low', redbull: 'slash', mclaren: 'split', alpine: 'tail', racingbulls: 'slash', haas: 'split', williams: 'fade', audi: 'tail', aston: 'line', cadillac: 'halves' };
 const cache = new Map();
+/** drops a player's own colours once they have changed again */
+export const forget = key => { for (const [k, t] of cache) if (k.startsWith(key + '@')) { t.dispose(); cache.delete(k); } };
 export function liveryTexture(entry, k = 1, aniso = 8) {
   const id = entry.key + '@' + k; if (cache.has(id)) return cache.get(id); const t = entry.team, c = document.createElement('canvas'); c.width = W * k; c.height = R * 3 * k; const g = c.getContext('2d'), st = STYLE[t.id];
   g.scale(k, k);

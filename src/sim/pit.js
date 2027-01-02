@@ -82,3 +82,7 @@ export function plot({ compound, wear, rate, left, T, loss, wet, must, wing = 0,
   if (left < 1) return null; const kinds = Object.keys(COMPOUNDS).filter(k => !!COMPOUNDS[k].wet === !!wet && (!must || wet || k !== compound)), base = rate / COMPOUNDS[compound].wear; if (wing > .45) must = true;
   let best = must ? 1e9 : cost(compound, wear, rate, left, T) - 1.5, at = -1, take = null; for (let m = 0; m < left; m++) { const a = cost(compound, wear, rate, m, T) + loss + (wing > .45 ? m * 6 : 0); for (const k of kinds) { const s = a + cost(k, 0, base * COMPOUNDS[k].wear, left - m, T) + Math.abs(m - mood) * .05; if (s < best) { best = s; at = m; take = k; } } } return at === 0 ? take : null;
 }
+/** Before the race: the lap to stop on and the tyres to take then, or stop 0 when one set lasts. wear: what a medium loses in a lap at 1x. */
+export function forecast({ compound, laps, T, loss, wear, wearK, wet, must }) {
+  const r = k => wear * wearK * COMPOUNDS[k].wear, kinds = Object.keys(COMPOUNDS).filter(k => !!COMPOUNDS[k].wet === !!wet && (!must || wet || k !== compound)), own = cost(compound, 0, r(compound), laps, T); let best = must && laps > 1 ? 1e9 : own - 1.5, out = { stop: 0, take: null }; for (let m = 1; m < laps; m++) for (const k of kinds) { const s = cost(compound, 0, r(compound), m, T) + loss + cost(k, 0, r(k), laps - m, T); if (s < best) { best = s; out = { stop: m, take: k }; } } return out;
+}
