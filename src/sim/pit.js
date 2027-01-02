@@ -40,7 +40,7 @@ export class Stops {
   /** the car has stopped: how long each wheel will take, front left first, and the nose when the wing is broken */
   crew(wing) { const R = this.rnd; this.fix = wing; this.each = [0, 0, 0, 0].map(() => 1.5 + R() * .9); if (R() < .04) this.each[R() * 4 | 0] += 1.4 + R() * 2; const w = Math.max(...this.each); this.nose = wing ? w + 6 : 0; this.need = Math.max(w, this.nose) + .12; this.react = .15 + R() * .2; this.job = this.hand ? -1 : 0; this.green = 0; this.early = false; this.reaction = null; this.took = false; }
   /** how far wheel i is, 0 to 1; 4 is the nose */
-  done(i) { const k = i === 4 ? this.nose : this.each[i]; return this.phase === 'box' ? clamp(Math.max(0, this.job) / k, 0, 1) : this.phase === 'go' ? 1 : 0; }
+  done(i) { const k = i === 4 ? this.nose : this.each?.[i]; return this.phase === 'box' ? clamp(Math.max(0, this.job) / k, 0, 1) : this.phase === 'go' ? 1 : 0; }
   /** one moment of the stop; true when the car may go */
   work(dt) {
     if (this.job < 0) { if (this.held) { this.took = true; this.job = 0; } else if (this.t > 1) this.job = 0; else return false; } this.job += dt; if (this.hand && this.held) this.took = true;
