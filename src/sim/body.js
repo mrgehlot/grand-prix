@@ -17,7 +17,7 @@ export class Racer {
     e.grade = g * along + sl * across; e.bank = -(sl * along - g * across); e.kv = t.at(t.kv, L) * along * along; e.cosG = 1 / Math.sqrt(1 + g * g);
     this.phase += c.speed * DT * 2;
     for (let i = 0; i < 4; i++) { const f = i < 2, lx = f ? a : -b, ly = (i % 2 ? -1 : 1) * (f ? SPEC.tf : SPEC.tr) / 2, x = c.x + s * lx + co * ly, z = c.z + co * lx - s * ly, w = t.locate(x, z, this.wl[i]), sf = t.under(w.i, w.d); c.surf[i] = sf; if (sf < 2) { const o = Math.abs(w.d - t.at(t.line, w)) - Math.abs(ly), k = clamp((o - 1.5) / 3.2, 0, 1); e.dust[i] = e.wet > .3 ? .03 * (1 - k) : .03 * k; } else e.dust[i] = 0; if (sf >= 2) off++;
-      const bm = BUMP[sf], ph = w.s * (sf === 1 ? 6.2 : sf === 0 ? 1.1 : 1.9); const tgt = bm * (sf === 1 ? .7 + .3 * Math.sin(ph) : Math.sin(ph + i) * Math.sin(ph * .37)); const fl = c.flat[i]; e.bump[i] += (tgt + (fl > .01 ? fl * .004 * Math.max(0, Math.cos(c.dist / .355 + i) - .6) * 2.5 : 0) - e.bump[i]) * .25; }
+      const bm = BUMP[sf], tgt = sf === 1 ? bm * (.7 + .3 * Math.sin(w.s * 6.2)) : ROAD(w.s, w.d, (ROUGH[t.d.id] ?? 1) * (sf === 0 ? 1 : 1 + bm * 250)); const fl = c.flat[i]; e.bump[i] += (tgt + (fl > .01 ? fl * .004 * Math.max(0, Math.cos(c.dist / .355 + i) - .6) * 2.5 : 0) - e.bump[i]) * .25; }
     this.off = off; this.slopeAcross = sl; this.heading = along;
   }
   walls() {
@@ -41,6 +41,11 @@ export class Racer {
   }
   get vel() { const c = this.car, s = Math.sin(c.psi), co = Math.cos(c.psi); return [c.vx * s + c.vy * co, c.vx * co - c.vy * s]; }
 }
+/** The shape of the road surface in metres: long swells that lift the whole car, and short ripples that differ from one metre of width to the next.
+ * Made once from a fixed seed, so it is the same at the same place for every player and every computer driver. */
+const SWELL = new Float32Array(4096), RIPPLE = new Float32Array(4096), ROUGH = { monaco: 1.55, interlagos: 1.5, silverstone: 1.1, suzuka: 1.15, monza: .95, spa: 1 };
+{ let q = 20270102; const rnd = () => (q = (q * 48271) % 2147483647) / 2147483647, lay = (T, waves, rms) => { for (const L of waves) { const k = Math.round(2048 / L * (.9 + rnd() * .2)) * 2 * Math.PI / 4096, p = rnd() * 6.3, a = Math.sqrt(L); for (let i = 0; i < 4096; i++) T[i] += a * Math.sin(k * i + p); } let e = 0; for (const v of T) e += v * v; const g = rms / Math.sqrt(e / 4096); for (let i = 0; i < 4096; i++) T[i] *= g; }; lay(SWELL, [9, 11, 14, 17, 21, 26, 33, 41, 52], .0016); lay(RIPPLE, [1.6, 1.9, 2.3, 2.8, 3.3, 4, 4.9, 6, 7.3], .00055); }
+const ROAD = (s, d, k) => { const u = s * 2, i = u | 0, f = u - i, a = i & 4095, b = (i + 1) & 4095, m = d + 64, l = m | 0, g = m - l, p = l * 977, c = (a + p) & 4095, e = (a + p + 977) & 4095; return k * (SWELL[a] + (SWELL[b] - SWELL[a]) * f + RIPPLE[c] * (1 - g) + RIPPLE[e] * g); };
 const BUMP = [.0005, .011, .001, .012, .016], CORNERS = [[2.7, .95], [2.7, -.95], [-2.5, .95], [-2.5, -.95]], BOX = [[2.62, .97], [2.62, -.97], [-2.62, .97], [-2.62, -.97]]; void SURF;
 /** Tow and dirty air from the cars ahead. cars: [{x,z,psi,v}] */
 export function wake(x, z, psi, v, cars, out) { let drag = 0, df = 0; if (v > 25) for (const o of cars) { const s = Math.sin(o.psi), c = Math.cos(o.psi), dx = x - o.x, dz = z - o.z, back = -(dx * s + dz * c); if (back < 3 || back > 75) continue; const side = Math.abs(dx * c - dz * s), w = 1.3 + back * .035, k = Math.exp(-((side / w) ** 2)) * Math.min(1, o.v / 50); drag = Math.max(drag, .34 * k * Math.exp(-back / 38)); df = Math.max(df, .30 * k * Math.exp(-back / 24)); } out.drag = drag; out.df = df; return out; }
