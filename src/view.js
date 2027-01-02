@@ -4,7 +4,7 @@ export const VIEWS = ['Chase', 'Far chase', 'T-cam', 'Cockpit', 'Nose'];
 const b1 = new V(), a = new V(), b = new V(), c = new V(), q = new THREE.Quaternion(), m = new THREE.Matrix4();
 export class View {
   constructor(track) { this.t = track; this.mode = 0; this.yaw = null; this.g = new V(); this.shake = 0; this.tv = null; this.up = new V(0, 1, 0); this.sp = 0; }
-  cut() { this.yaw = null; this.pb = null; this.tv = null; this.cutF = this.jumped = true; }
+  cut() { this.yaw = null; this.o = this.ol = null; /* where the last place was says nothing about the next */ this.pb = null; this.tv = null; this.cutF = this.jumped = true; }
   floor(p, min) { const o = this.o || (this.o = {}); this.t.locate(p.x, p.z, o); const h = this.t.height(o) + min; if (p.y < h) p.y = h; }
   /** s: {pos, quat, psi, v, slipA (body angle), ax, ay, scrape, kerb, off, back} */
   ride(cam, s, dt, time) {
