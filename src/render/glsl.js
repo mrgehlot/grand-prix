@@ -12,6 +12,17 @@ C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; varying vec3 vFog
 C.fog_fragment = `#ifdef USE_FOG
  float fl = length(vFogView); vec3 fd = (vec4(vFogView / fl, 0.) * viewMatrix).xyz; float fs = pow(max(dot(fd, uSun), 0.), 5.); float fa = 1. - exp(-pow(fl * uDens, 1.15)); gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uHaze, uHazeSun, fs * .75), fa);
 #endif`;
+/** Inside a tunnel: no sky and no sun, only the lamps. Up to ten straight pieces, each from (x, z) to (x, z), with the height of the roof. Without a tunnel it costs one comparison. */
+Object.assign(U, { uTunN: { value: 0 }, uTun: { value: Array.from({ length: 10 }, () => new THREE.Vector4()) }, uTunY: { value: new Array(10).fill(0) } });
+C.aomap_fragment += `\n#if defined( STANDARD )
+ if (uTunN > 0) { vec3 tw = cameraPosition + (vec4(-vViewPosition, 0.) * viewMatrix).xyz; float tk = 0., tl = 0.; for (int i = 0; i < 10; i++) { if (i >= uTunN) break; vec2 a = uTun[i].xy, b = uTun[i].zw - a, p = tw.xz - a; float L = length(b), h = dot(p, b) / (L * L); if (h < -.02 || h > 1.02 || tw.y > uTunY[i] + .12) continue; float d = abs(p.x * b.y - p.y * b.x) / L; if (d > 7.6) continue; float e = 1.; if (i == 0) e = smoothstep(-2., 16., h * L); if (i == uTunN - 1) e = min(e, smoothstep(-2., 30., (1. - h) * L)); tk = max(tk, e); tl = .62 + .38 * cos(h * floor(L / 8. + .5) * 6.2832); }
+  reflectedLight.directDiffuse *= 1. - tk; reflectedLight.directSpecular *= 1. - tk; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, material.diffuseColor * vec3(1., .82, .58) * tl * 1.7, tk * .93); reflectedLight.indirectSpecular *= 1. - .86 * tk;
+  #ifdef USE_CLEARCOAT
+  clearcoatSpecularIndirect *= 1. - .8 * tk; clearcoatSpecularDirect *= 1. - tk;
+  #endif
+ }
+#endif`;
+C.aomap_pars_fragment += '\n#if defined( STANDARD )\n uniform int uTunN; uniform vec4 uTun[10]; uniform float uTunY[10];\n#endif';
 /** Adds the shared uniforms, and any code, to a stock material. */
 export function patch(m, { uniforms = {}, vp = '', v = '', fp = '', color = '', normal = '', rough = '', shade = '', emis = '', key = '', probe = 0, coat = 0, out = '', spec = '' } = {}) {
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, uniforms);
