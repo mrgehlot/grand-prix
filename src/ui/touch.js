@@ -26,7 +26,7 @@ export class Touch {
   draw() { this.arr.forEach((a, i) => a.classList.toggle('on', this.T.dir === (i ? 1 : -1))); this.knob.style.transform = `translateX(${this.T.steer * 56}px)`; }
   clear() { this.p.clear(); for (const k in this.T) if (k !== 'arrows' && k !== 'auto') this.T[k] = 0; this.pedals(); this.draw(); this.el.querySelectorAll('.on').forEach(b => b.classList.remove('on')); }
   /** the Overtake button is there only while it does something */
-  can(v) { const b = this.ot ||= this.el.querySelector('[data-t=over]'); v = v || !!this.T.over || this.editing; if (b.hidden === v) b.hidden = !v; }
+  can(v) { const b = this.ot ||= this.el.querySelector('[data-t=over]'); v = !!(v || this.T.over || this.editing); if (b.hidden === v) b.hidden = !v; }
   show(v, assist) { this.T.auto = !!assist.go; this.T.arrows = this.S.pad !== 'slide'; if (this.el.hidden === !v) return; this.el.hidden = !v; this.el.classList.toggle('arrows', this.T.arrows); this.el.classList.toggle('auto', this.T.auto); document.documentElement.classList.toggle('pedals', !this.T.auto); this.clear(); this.el.querySelector('.t-gears').hidden = !!assist.gears; this.el.querySelector('[data-t=straight]').hidden = !!assist.aero; if (v) this.layout(); }
 }
 /** Android can go full screen; an iPhone does this only from its Home Screen. */
