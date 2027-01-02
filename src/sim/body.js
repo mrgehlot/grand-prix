@@ -4,11 +4,14 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 /** the breeze on the day, blowing from the south-west, the same for everyone */
 export const breeze = (weather) => { const v = { dry: 2.6, overcast: 4.2, wet: 5.8 }[weather] ?? 0; return [v * .74, -v * .67]; };
 export class Racer {
-  constructor(track, o = {}) { this.track = track; this.car = new Car(o); this.loc = { i: undefined }; this.wl = [0, 1, 2, 3].map(() => ({ i: undefined })); this.env = { bump: [0, 0, 0, 0], dust: [0, 0, 0, 0], wind: [0, 0], wake: { drag: 0, df: 0 }, wet: 0, air: 22, grade: 0, bank: 0, kv: 0, cosG: 1, zone: 1, canOver: true }; this.acc = 0; this.hit = 0; this.offT = 0; this.phase = Math.random() * 9; }
-  place(x, z, psi) { this.car.reset(x, z, psi); this.loc.i = undefined; for (const w of this.wl) w.i = undefined; this.track.locate(x, z, this.loc); this.acc = 0; }
+  constructor(track, o = {}) { this.track = track; this.car = new Car(o); this.loc = { i: undefined }; this.wl = [0, 1, 2, 3].map(() => ({ i: undefined })); this.env = { bump: [0, 0, 0, 0], dust: [0, 0, 0, 0], wind: [0, 0], wake: { drag: 0, df: 0 }, wet: 0, air: 22, grade: 0, bank: 0, kv: 0, cosG: 1, zone: 1, canOver: true }; this.acc = 0; this.hit = 0; this.offT = 0; /** the pit lane, while the car is in it */ this.lane = null; this.lo = {}; this.jack = false; this.clear = 0; this.phase = Math.random() * 9; }
+  place(x, z, psi) { this.lane = null; this.jack = false; this.car.reset(x, z, psi); this.loc.i = undefined; for (const w of this.wl) w.i = undefined; this.track.locate(x, z, this.loc); this.acc = 0; }
   /** Several physics steps; input held. Returns steps taken. */
-  advance(dt, input) { this.acc = Math.min(.1, this.acc + dt); let k = 0; while (this.acc >= DT) { if (k % 2 === 0) this.ground(); this.car.step(DT, input, this.env); this.acc -= DT; k++; input.up = input.down = false; if (k % 4 === 0) this.walls(); } return k; }
+  advance(dt, input) { this.acc = Math.min(.1, this.acc + dt); let k = 0; while (this.acc >= DT) { if (k % 2 === 0) this.ground(); this.car.step(DT, input, this.env); this.acc -= DT; k++; input.up = input.down = false; if (k % 4 === 0 && !this.lane) this.walls(); } return k; }
+  /** in the pit lane: flat, clean road, and the place along the lap comes from the lane */
+  paved() { const t = this.track, c = this.car, e = this.env, L = t.locate(c.x, c.z, this.loc), o = this.lane.locate(c.x, c.z, this.lo); L.s = this.lane.s(o.u); e.grade = e.bank = e.kv = 0; e.cosG = 1; for (let i = 0; i < 4; i++) { c.surf[i] = 0; e.dust[i] = 0; e.bump[i] *= .75; } this.off = 0; this.slopeAcross = 0; this.heading = 1; }
   ground() {
+    if (this.lane) return this.paved();
     const t = this.track, c = this.car, L = t.locate(c.x, c.z, this.loc), s = Math.sin(c.psi), co = Math.cos(c.psi), a = SPEC.wb * (1 - SPEC.front), b = SPEC.wb * SPEC.front, e = this.env; let off = 0;
     const tx = t.at(t.tx, L), tz = t.at(t.tz, L), along = s * tx + co * tz, across = s * tz - co * tx, g = t.at(t.grade, L), sl = L.d > 0 ? t.at(t.sl, L) : -t.at(t.sr, L);
     e.grade = g * along + sl * across; e.bank = -(sl * along - g * across); e.kv = t.at(t.kv, L) * along * along; e.cosG = 1 / Math.sqrt(1 + g * g);
