@@ -1,6 +1,6 @@
 # Grand Prix
 
-**A realistic Formula 1 race for you and your friends on the same Wi-Fi.** The 2027 teams and drivers at Spa-Francorchamps, on Mac, Windows and phones. No account, no central server, nothing to install for friends who join.
+**A realistic Formula 1 race for you and your friends on the same Wi-Fi.** The 2027 teams and drivers on six real Grand Prix circuits, on Mac, Windows and phones. No account, no central server, nothing to install for friends who join.
 
 ![A red car on the wet grid at Spa, its tyres mirrored in the road](docs/hero.jpg)
 
@@ -10,9 +10,11 @@
 
 - **22 cars, 11 teams, six real circuits.** Spa, Monaco, Monza, Silverstone, Suzuka and Interlagos, built from open map data and measured heights, each with what stands around it: the harbour and the tunnel, the old banking, the bridge where the track crosses itself.
 - **Physics worth learning.** Tyres heat up and wear, the air behind a rival costs you grip, and the battery has to last the lap.
+- **Pit stops you drive yourself.** Your engineer calls you in, you hold the brake in the box while the crew changes the tyres, and you let go on green.
+- **Your car, your way.** Four body colours and four finishes, from matte to chrome, engine, setup and tyre plan in a garage you can walk around.
 - **Rain that changes the race.** Wet roads reflect the cars, the spray hides them, and you need different tyres.
 - **Play on what you have.** A friend scans a code and races from their phone's browser.
-- **A commentator and a race engineer** who react to what happens, with 939 recorded lines.
+- **A commentator and a race engineer** who react to what happens, with 1,079 recorded lines.
 
 | | |
 | --- | --- |
@@ -56,6 +58,7 @@ On a phone, held sideways or upright: left and right buttons steer, the car acce
 | 1 2 3 | Battery: save, balanced, attack |
 | E Q, F | Gears and straight mode, when their automatic help is off |
 | C, B | Change camera, look back |
+| B, N, T | When your engineer asks: box this lap, stay out, other tyres |
 | R, Esc | Back on track, menu |
 | P | Frame rate |
 
@@ -114,7 +117,7 @@ Then open `http://localhost:5200`. `app/mac.sh` builds the Mac app, and `app/win
 
 ## Left out
 
-Pit stops, safety cars, penalties, cars leaving the ground, official logos.
+Safety cars, cars leaving the ground, official logos.
 
 ## Data
 
