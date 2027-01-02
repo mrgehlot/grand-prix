@@ -5,7 +5,7 @@ if (!['mac', 'windows'].includes(os) || !runtime || (os === 'windows' && !exe)) 
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 if (os === 'mac') execFileSync(path.join(root, 'app/mac.sh'), [path.resolve(runtime), out], { stdio: 'inherit' });
 else {
-  for (const f of ['dist', 'server', 'src/sim', 'src/net', 'src/data']) fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
+  for (const f of ['dist', 'server', 'src/sim', 'src/net', 'src/data', 'src/paint.js']) fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
   fs.cpSync(runtime, path.join(out, 'runtime'), { recursive: true }); fs.cpSync(exe, path.join(out, 'Grand Prix.exe')); fs.writeFileSync(path.join(out, 'package.json'), '{ "name": "grand-prix", "private": true, "type": "module" }\n');
 }
 const lic = n => `\n\n${n}\n${'='.repeat(n.length)}\n` + fs.readFileSync(path.join(root, 'node_modules', n, fs.readdirSync(path.join(root, 'node_modules', n)).find(f => /^licen[sc]e/i.test(f))), 'utf8');

@@ -3,7 +3,7 @@
 set -eu
 R=$(cd "$(dirname "$0")/.." && pwd); RT=$1; A="$2/Grand Prix.app"; V=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$R/package.json" | head -1)
 rm -rf "$A"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources/game/src"; G="$A/Contents/Resources/game"
-cp "$R/app/icon.icns" "$A/Contents/Resources/"; cp -R "$R/dist" "$R/server" "$G/"; cp -R "$R/src/sim" "$R/src/net" "$R/src/data" "$G/src/"; cp -R "$RT" "$G/runtime"; echo '{ "name": "grand-prix", "private": true, "type": "module" }' > "$G/package.json"
+cp "$R/app/icon.icns" "$A/Contents/Resources/"; cp -R "$R/dist" "$R/server" "$G/"; cp -R "$R/src/sim" "$R/src/net" "$R/src/data" "$R/src/paint.js" "$G/src/"; cp -R "$RT" "$G/runtime"; echo '{ "name": "grand-prix", "private": true, "type": "module" }' > "$G/package.json"
 cat > "$A/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
