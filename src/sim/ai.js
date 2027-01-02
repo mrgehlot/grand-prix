@@ -13,6 +13,8 @@ export function plan(track, grip = 1, off = track.line) {
 }
 export class Driver {
   constructor(track, p, o = {}) { this.t = track; this.street = [...track.hw].sort((a, b) => a - b)[track.n >> 1] < 5.35; /* a narrow street between walls, such as Monaco */ this.p = p; this.skill = o.skill ?? 1; this.aggr = o.aggr ?? .5; this.side = 0; this.want = 0; this.seed = (o.seed ?? 1) * 7.13; this.time = 0; this.stuck = 0; this.out = { steer: 0, throttle: 0, brake: 0, ers: 1, overtake: false }; }
+  /** take over a car that is somewhere on the road, as after the pits: carry on from there, and only then drift to the racing line */
+  join(loc) { this.want = loc.d - this.t.at(this.p.off, loc); this.att = 0; this.stuck = 0; return this; }
   /** metres really driven between here and the car at q, for each metre along the middle of the road: on the inside of a hairpin there are far fewer */
   bend(loc, q) { const t = this.t, n = t.n, m = q.gap / t.step; let s = 0; for (let j = 0; j < 4; j++) { const f = (j + .5) / 4; s += clamp(1 - t.k[W(Math.round(loc.i + m * f), n)] * (loc.d + (q.d - loc.d) * f), .3, 1.9); } return s / 4; }
   /** A pass is a decision that is seen through: sit in the tow until the speed or the battery is there, pull out on a straight, to the inside of the next corner if there is room, stay there until past, and tuck back in if it came to nothing. */
