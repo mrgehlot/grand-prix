@@ -2,7 +2,7 @@
 
 **A realistic Formula 1 race for you and your friends on the same Wi-Fi.** The 2027 teams and drivers on six real Grand Prix circuits, on Mac, Windows and phones. No account, no central server, nothing to install for friends who join.
 
-![A red car on the wet grid at Spa, its tyres mirrored in the road](docs/hero.jpg)
+![A red car on the grid at Monaco, with the town behind it](docs/hero.jpg)
 
 [**Website and trailers**](https://mrgehlot.github.io/grand-prix/) · [**Download for Mac or Windows**](../../releases/latest) · [**Play in your browser**](https://mrgehlot.github.io/grand-prix/play/) · [Race with friends](#race-with-friends-on-the-same-wi-fi) · [Controls](#controls) · [How it works](#how-it-works)
 
@@ -18,8 +18,8 @@
 
 | | |
 | --- | --- |
-| ![Chasing a rival through a corner](docs/chase.jpg) | ![The view from the cockpit at 307 km/h](docs/cockpit.jpg) |
-| ![A blue car at full speed beside the forest](docs/car.jpg) | ![A red car on a soaked road](docs/rain.jpg) |
+| ![Side by side at Monza, the brakes of the car on the left glowing](docs/chase.jpg) | ![The view from the cockpit in the rain at Spa](docs/cockpit.jpg) |
+| ![A blue car on the grid at Monza](docs/car.jpg) | ![A red car on a soaked road, the barrier mirrored in it](docs/rain.jpg) |
 
 ## Download and play
 
