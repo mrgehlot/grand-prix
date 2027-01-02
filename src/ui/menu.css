@@ -51,3 +51,4 @@ body:has(.gm-menu:not([hidden])) #view:not(.held) { cursor: grab; } .gp-hud.gp-h
 }
 @media (prefers-reduced-motion: reduce) { .gm-track .lay, .gm-count b { animation: none; } .gm-switches i::after, .gm-bar i { transition: none; } }
 .gm-plan p { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; } .gm-plan .gm-link { min-height: 0; margin-left: auto; color: var(--chalk); position: relative; } .gm-plan .gm-link::after { content: ''; position: absolute; inset: -12px -8px; }
+.gm-side .gm-crew { position: static; width: auto; display: grid; gap: 4px; } .gm-side h3 { margin-top: 8px; font: 600 14px/1.2 var(--din); } .gm-side .gm-start { display: grid; gap: 6px; margin-top: 4px; } .gm-side .gm-start .gm-d { text-align: center; } .gm-side .gm-link { justify-self: center; }
