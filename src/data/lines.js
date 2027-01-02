@@ -18,7 +18,8 @@ export const DRIVER = {
   wing: ['There is damage to the front wing of {N}. That will hurt in the fast corners.'],
   fast: ['Fastest lap of the race goes to {N}.', 'That is a stunning lap from {N}. The fastest of anyone today.'],
   ahead: ['{N} leads, and is controlling this race beautifully.', 'Out in front, {N} is managing the gap.'],
-  win: ['{F} wins the Belgian Grand Prix! What a drive!', 'The chequered flag is out, and {F} is the winner at Spa!'],
+  win: ['{F} wins the Belgian Grand Prix! What a drive!', 'The chequered flag is out, and {F} is the winner at Spa!', '{F} wins it! What a drive!'],
+  stop: ['{N} has stopped, and has fresh tyres on the car.', 'Fresh tyres for {N}. Now we will see some real pace.'],
   close: ['{N} wins it, by almost nothing! What a finish!'],
   home: ['{N} brings the car home.'],
   eover: ['You are close enough to {N}. Use overtake.'], edef: ['{N} is right behind you. Defend.'],
@@ -29,7 +30,7 @@ export const COMMENT = {
   overcast: ['There is a lot of cloud over the hills, but it is dry for now.', 'Grey skies above us, and a cool track. Tyre warm up will matter.'],
   wet: ['And it is raining. Grip will be very hard to find today.', 'The rain is falling at Spa, and the spray is going to be terrible. Good luck to everyone.'],
   grid: ['The cars are on the grid. Watch the lights.', 'Engines are up. Here we go.'],
-  go: ['The lights are out, and the Belgian Grand Prix is under way!', 'Go, go, go! They are racing at Spa!', 'Lights out, and it is a drag race down to La Source!'],
+  go: ['The lights are out, and the Belgian Grand Prix is under way!', 'Go, go, go! They are racing at Spa!', 'Lights out, and it is a drag race down to La Source!', 'Lights out, and away they go!', 'They are racing! Who will be first into turn one?'],
   source: ['Into La Source they go, and everyone is trying to fit through one corner!', 'La Source, the tightest corner on the lap. Be patient, and get the power down.'],
   rouge: ['Down the hill, and into Eau Rouge!', 'Up through Eau Rouge and Raidillon, flat out, and blind over the top. There is nothing like it.', 'The steep climb at Raidillon. It takes real nerve to keep the foot down here.'],
   kemmel: ['Out onto the Kemmel straight. This is the place to overtake.', 'Full throttle along Kemmel. The cars are well over three hundred here.'],
@@ -44,7 +45,7 @@ export const COMMENT = {
   battle: ['These two are side by side!', 'There is nothing between them!', 'This is a proper fight. Neither one wants to give way.'],
   rain: ['Look at that spray. The drivers behind can hardly see a thing.', 'The racing line is shining now. Any touch of white paint, and the car will slide.'],
   half: ['We have reached half distance.'], last: ['This is it, the final lap of the Belgian Grand Prix!', 'One lap to go. Everything left in the car, use it now.'],
-  end: ['What a race that was. Thank you for joining us at Spa.', 'And that is how it finishes here in Belgium. What a day.'],
+  end: ['What a race that was. Thank you for joining us at Spa.', 'And that is how it finishes here in Belgium. What a day.', 'What a race that was. Thank you for joining us.'],
 };
 /** what is only true at one circuit: the welcome, things to tell, and its corners by the first word of their name (or the word that matters) */
 export const PLACES = {
@@ -76,12 +77,13 @@ const tenth = n => `${num[n / 10 | 0]} point ${num[n % 10]}`;
 export const ENGINEER = {
   epole: ['You are on pole. Clean start, and it is yours to control.'], estart: ['Radio check, loud and clear. Look after the tyres into La Source.', 'All systems look good. Have a clean first lap.'],
   ego: ['Good start. Now find your rhythm.'], elead: ['You are leading the race. Keep it tidy.'], elast: ['Last lap, last lap.'], ebest: ['That was your best lap so far. Keep it up.'],
+  eask: ['These tyres are going away. Do we box this lap?', 'We are thinking about a stop. It is your call.'], ebox: ['Box, box. Box this lap.', 'Copy. Box this lap, the crew is ready.'], estay: ['Copy that. We stay out.'], elane: ['Hold the brake in the box, and let go on green.'], erel: ['Great stop. Now push.', 'That was quick. Lovely work from the crew.'], eslow: ['That stop was slow. We can win it back on the track.'],
   eyellow: ['Yellow flag, yellow flag. Slow car ahead.'], ewing: ['We have front wing damage. Expect the car to turn in less.'], eflat: ['You have a flat spot on that tyre. You will feel the vibration.'],
   ehot: ['The tyres are overheating. Ease off in the fast corners.', 'Tyre temperatures are high. Smooth hands, please.'], ecold: ['The tyres are still cold. Take care for a few corners.'], eworn: ['The tyres are nearly finished. Be gentle with them.'],
   ebat: ['The battery is empty. Save some energy.', 'Battery is low. Lift a little before the corners.'], efull: ['The battery is full. You can attack now.'], efuel: ['Fuel is tight. Lift and coast into the braking zones.'],
   ebrake: ['The brakes are very hot. Brake a little earlier.'], elimits: ['Watch the track limits. That lap will not count.'], eclear: ['Clear behind you. Concentrate on your own lap.'],
   eway: ['You are facing the wrong way. Turn it round.'], eup: ['Great move. Now go and get the next one.', 'Well done. That is one more place.'], edown: ['We lost one there. Heads down, we can get it back.'], eok: ['Are you okay? The car looks fine from here. Keep going.'],
-  ewin: ['Yes! You have won the Belgian Grand Prix! What a drive!'], epod: ['That is a podium! Brilliant job. We are so proud of you.'], efin: ['That is the chequered flag. Good effort, bring it home.'],
+  ewin: ['Yes! You have won the Belgian Grand Prix! What a drive!', 'Yes! You have won it! What a drive!'], epod: ['That is a podium! Brilliant job. We are so proud of you.'], efin: ['That is the chequered flag. Good effort, bring it home.'],
   ep: per(n => `You are P ${num[n]}.`, 1, 22), eleft: per(n => n === 1 ? 'One lap to go.' : `${num[n][0].toUpperCase() + num[n].slice(1)} laps to go.`, 1, 20),
   ega: per(n => `Gap to the car ahead, ${tenth(n)}.`, 1, 50), egb: per(n => `The car behind is ${tenth(n)} back.`, 1, 20),
 };
