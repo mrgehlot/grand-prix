@@ -46,6 +46,31 @@ export const COMMENT = {
   half: ['We have reached half distance.'], last: ['This is it, the final lap of the Belgian Grand Prix!', 'One lap to go. Everything left in the car, use it now.'],
   end: ['What a race that was. Thank you for joining us at Spa.', 'And that is how it finishes here in Belgium. What a day.'],
 };
+/** what is only true at one circuit: the welcome, things to tell, and its corners by the first word of their name (or the word that matters) */
+export const PLACES = {
+  monaco: {
+    hello: ['Welcome to Monaco, where there is no room for a mistake.', 'The yachts are in the harbour, the walls are close, and it is race day in Monte Carlo.'],
+    fact: ['This is the slowest lap of the season, and the hardest to get right.', 'Passing here is close to impossible. You make your own luck at the start.', 'There are no run off areas. Brush the wall, and your race can be over.', 'Forty two metres from the harbour up to the Casino, and all the way back down again.'],
+    sainte: ['Sainte Devote, first corner, and the walls arrive very quickly!'], casino: ['Through Casino Square, over the crest, right up against the barrier.'], grand: ['The Grand Hotel hairpin. Full lock, and slower than a car in town.', 'The tightest corner of the whole season.'], portier: ['Portier, and then the tunnel. Get this exit right.'], nouvelle: ['Out of the tunnel, into the light, and hard on the brakes for the chicane!'], tabac: ['Tabac, quick, and completely blind.'], swimming: ['Left and right past the swimming pool, as close to the walls as they dare.'], rascasse: ['La Rascasse. Patience, patience, and then the power.'] },
+  monza: {
+    hello: ['Welcome to Monza, the temple of speed.', 'Red flags in every stand. This is the Italian Grand Prix.'],
+    fact: ['Nowhere else do the cars run with so little wing.', 'They spend three quarters of this lap with the throttle wide open.', 'Get a tow here, and you can pass almost anyone.', 'The old banked track still crosses over the road, out there in the trees.'],
+    rettifilo: ['Hardest braking of the lap, from flat out to second gear. Do not miss it!'], curva: ['Curva Grande, flat out, side by side if they are brave.'], lesmo: ['Into the Lesmos. The exit matters more than the entry.'], ascari: ['Ascari. Left, right, left, and carry all the speed you can.'], alboreto: ['Curva Alboreto, and the long run home begins here.'] },
+  silverstone: {
+    hello: ['Welcome to Silverstone, the home of British motor racing.', 'An old airfield, a huge crowd, and some of the fastest corners in the world. This is the British Grand Prix.'],
+    fact: ['The wind is half the story at Silverstone. It can change a corner from one lap to the next.', 'The front left tyre takes a beating here, lap after lap.', 'This was a wartime airfield, which is why it is so wide, and so flat.'],
+    abbey: ['Abbey, nearly flat out, straight after the start!'], brooklands: ['Down the Wellington Straight and into Brooklands. This is a good place to pass.'], copse: ['Copse, blind, and barely a lift.'], maggotts: ['Maggotts, and Becketts. Left, right, left, right. Nothing shows off a car like this.'], stowe: ['Hard into Stowe, at the end of the Hangar Straight.'], club: ['Through Club, and here comes the crowd.'] },
+  suzuka: {
+    hello: ['Welcome to Suzuka, a favourite of every driver who has raced here.', 'This is Japan, and these are the best fans in the world. Welcome to Suzuka.'],
+    fact: ['This is the only figure of eight on the calendar. The track crosses over itself.', 'If you find a rhythm here, you fly. If you lose it, you lose it for the whole lap.', 'There is grass and gravel right beside the road. Suzuka punishes you the old fashioned way.'],
+    turn: ['Flat out into Turn One, and it keeps on tightening.'], s: ['Now the S Curves. One mistake here, and it follows you up the hill.'], degner: ['Degner, and then under the bridge.'], hairpin: ['The hairpin. Brake late, and watch the inside.'], spoon: ['Spoon Curve, long, and very important for the straight after it.'], '130r': ['One thirty R, flat out!', 'One thirty R. Hold your breath.'], casio: ['Hard on the brakes for the Casio Triangle. Famous races have been settled here.'] },
+  interlagos: {
+    hello: ['Welcome to Interlagos, in the middle of Sao Paulo.', 'Nobody sings like a Brazilian crowd. Welcome to the Sao Paulo Grand Prix.'],
+    fact: ['They race the other way round here. It is hard work for the neck.', 'From the top of this circuit you can see almost all of it.', 'Something always happens at Interlagos.', 'The air is thin up here, so the engines work hard, and the wings do a little less.'],
+    senna: ['Down the hill and into the Senna S. This is where they pass!'], descida: ['Hard on the brakes at the end of the back straight.'], ferradura: ['Ferradura, the horseshoe, fast and downhill.'], bico: ['Bico de Pato, the duck beak. Tight, and slow.'], juncao: ['Juncao. Get this one right, because it is uphill and flat out from here to the line.'] },
+};
+/** these become ordinary lines, named after their circuit */
+for (const [p, L] of Object.entries(PLACES)) for (const [k, v] of Object.entries(L)) COMMENT[`${p}_${k}`] = v;
 const per = (f, a, b) => Object.fromEntries(Array.from({ length: b - a + 1 }, (_, i) => [a + i, f(a + i)]));
 const tenth = n => `${num[n / 10 | 0]} point ${num[n % 10]}`;
 export const ENGINEER = {
