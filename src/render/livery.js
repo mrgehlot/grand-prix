@@ -4,6 +4,8 @@ const W = 2048, R = 512, X = z => (z - ATLAS.z0) / ATLAS.len * W, Y = y => R - y
 const shade = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 const STYLE = { mercedes: 'fade', ferrari: 'low', redbull: 'slash', mclaren: 'split', alpine: 'tail', racingbulls: 'slash', haas: 'split', williams: 'fade', audi: 'tail', aston: 'line', cadillac: 'halves' };
 const cache = new Map();
+/** once the graphics chip has the picture, the canvas it was drawn on is emptied: on a phone both come out of the same memory */
+export const once = t => { t.onUpdate = () => { t.onUpdate = null; t.image.width = t.image.height = 1; }; return t; };
 /** drops a player's own colours once they have changed again */
 export const forget = key => { for (const [k, t] of cache) if (k.startsWith(key + '@')) { t.dispose(); cache.delete(k); } };
 export function liveryTexture(entry, k = 1, aniso = 8) {
@@ -30,7 +32,7 @@ export function liveryTexture(entry, k = 1, aniso = 8) {
   if (st === 'fade') { const l = g.createLinearGradient(X(.3), 0, X(-1.5), 0); l.addColorStop(0, t.base); l.addColorStop(1, t.second); g.fillStyle = l; g.fillRect(0, 0, W, R); } if (st === 'halves') { g.fillStyle = t.second; g.fillRect(0, 0, W, TX(0)); } if (['split', 'tail'].includes(st)) { g.fillStyle = t.second; g.fillRect(0, 0, X(-.9), R); } if (st === 'slash') { band(t.accent, 2.9, 2.35, .3, .3); band('#d5212e', 2.3, 1.0, .03, .05); } if (st === 'low') band('#f4f2ee', 1.0, 1.3, .3, .3); if (st === 'line') { band(t.accent, 2.9, 1, .012, .02); }
   g.fillStyle = st === 'split' ? t.second : t.accent; g.fillRect(X(2.72), 0, 999, R); g.fillStyle = st === 'halves' ? '#c9a45b' : t.ink; g.save(); g.translate(X(1.95), R / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 900 92px ${FONT}`; g.fillText(String(entry.n), 0, 0); g.restore();
   for (const s of [1, -1]) { g.save(); g.translate(X(-.2), TX(s * .53)); g.rotate(0); g.fillStyle = st === 'halves' ? (s > 0 ? '#16171a' : '#fff') : t.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 800 44px ${FONT}`; g.fillText(t.name.toUpperCase(), 0, 0, 260); g.restore(); } g.restore();
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso; tex.generateMipmaps = true; cache.set(id, tex); return tex;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso; tex.generateMipmaps = true; if (matchMedia('(pointer: coarse)').matches) once(tex); cache.set(id, tex); return tex;
 }
 export function helmetTexture(entry) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), [a, b, d] = entry.helmet; g.fillStyle = a; g.fillRect(0, 0, 512, 256); g.fillStyle = b; g.beginPath(); g.moveTo(0, 90); for (let x = 0; x <= 512; x += 8) g.lineTo(x, 84 + Math.sin(x / 512 * Math.PI * 4) * 26); g.lineTo(512, 40); g.lineTo(0, 40); g.fill(); g.fillStyle = d; g.fillRect(0, 176, 512, 16); g.fillRect(0, 0, 512, 20); g.fillStyle = d; for (const x of [0, 256]) { g.beginPath(); g.arc(x + 0, 128, 26, 0, 7); g.fill(); }
   // visor faces +z: u = .25 on three's sphere
