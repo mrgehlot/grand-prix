@@ -14,6 +14,8 @@ export const TEAMS = [
   { id: 'cadillac', name: 'Cadillac', car: 'Cadillac', engine: 'Ferrari', base: '#16171a', second: '#e9eaec', accent: '#c9a45b', ink: '#ffffff', halo: '#16171a', perf: .972, drivers: [{ n: 11, name: 'Sergio Pérez', code: 'PER', skill: .977, helmet: ['#f2f2f2', '#169048', '#d5212d'] }, { n: 77, name: 'Valtteri Bottas', code: 'BOT', skill: .978, helmet: ['#1f63d2', '#ffffff', '#111317'] }] },
 ];
 export const GRID = TEAMS.flatMap((t, ti) => t.drivers.map((d, di) => ({ ...d, team: t, ti, di, key: ti * 2 + di })));
+/** a team colour for thin stripes on dark panels: navy, black and deep green are lifted until they show */
+export const bright = hex => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); for (let q = 0; q < 12 && c[0] * .3 + c[1] * .59 + c[2] * .11 < 84; q++) for (let i = 0; i < 3; i++) c[i] = Math.min(255, c[i] * 1.16 + 7); return '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); };
 export const COMPOUNDS = {
   soft: { name: 'Soft', color: '#e4002b', mu: 1.035, wear: 1.7, lo: 82, hi: 112 },
   medium: { name: 'Medium', color: '#ffd100', mu: 1.0, wear: 1, lo: 88, hi: 120 },

@@ -26,7 +26,7 @@ export const VIS = {
  }` };
 /** k: how much metal is in the paint, 0 to 1 */
 export const flake = k => ({ uniforms: PU, fp: 'uniform sampler2D uFlake;',
-  color: `{ float nv = abs(dot(normalize(vNormal), normalize(vViewPosition))); diffuseColor.rgb *= 1.06 - ${(.16 + .34 * k).toFixed(3)} * vColor.a * pow(1. - nv, 1.6); }`,
+  color: `{ float nv = abs(dot(normalize(vNormal), normalize(vViewPosition))); diffuseColor.rgb *= 1.06 - ${(.16 + .34 * k).toFixed(3)} * clamp(vColor.a, 0., 1.) * pow(max(0., 1. - nv), 1.6); }`,
   normal: `{ vec3 fl = texture2D(uFlake, vMapUv * vec2(26., 19.5), -.6).rgb * 2. - 1.; normal = normalize(normal + vec3(fl.xy, 0.) * ${(.05 + .17 * k).toFixed(3)} * vColor.a); }` });
 /** carbon cloth: threads two over, two under, seen only from close by */
 export const cloth = { vp: 'varying vec3 vPm, vNm;', v: 'vPm = position; vNm = abs(normal);', fp: 'varying vec3 vPm, vNm; float gCl;',
