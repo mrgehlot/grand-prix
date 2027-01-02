@@ -31,12 +31,22 @@ export class Lane {
 }
 export const laneOf = track => { if (!track.d.pitlane) return null; let l = lanes.get(track); if (!l) lanes.set(track, l = new Lane(track)); return l; };
 
-/** One car's stops. call() asks for one; take() drives the car while it is in the lane and returns null when the driver is in charge. */
+/** One car's stops. With hand set, a person holds the brake (held) while the crew work and lets go on green. call() asks for one; take() drives the car while it is in the lane and returns null when the driver is in charge. */
 export class Stops {
-  constructor(track, team, rnd = Math.random) { this.lane = laneOf(track); this.team = team; this.rnd = rnd; this.n = 0; this.phase = ''; this.want = null; this.p = {}; this.inp = { steer: 0, throttle: 0, brake: 0, ers: 0, overtake: false, straight: false }; this.time = 0; this.clear = 0; this.last = 0; }
+  constructor(track, team, rnd = Math.random) { this.lane = laneOf(track); this.team = team; this.rnd = rnd; this.n = 0; this.phase = ''; this.want = null; this.p = {}; this.inp = { steer: 0, throttle: 0, brake: 0, ers: 0, overtake: false, straight: false }; this.time = 0; this.clear = 0; this.last = 0; this.hand = false; this.held = false; this.busy = false; }
   get active() { return this.phase !== ''; }
   call(compound) { if (this.lane && !this.active && COMPOUNDS[compound]) this.want = compound; }
   cancel() { if (!this.active) this.want = null; }
+  /** the car has stopped: how long each wheel will take, front left first, and the nose when the wing is broken */
+  crew(wing) { const R = this.rnd; this.fix = wing; this.each = [0, 0, 0, 0].map(() => 1.5 + R() * .9); if (R() < .04) this.each[R() * 4 | 0] += 1.4 + R() * 2; const w = Math.max(...this.each); this.nose = wing ? w + 6 : 0; this.need = Math.max(w, this.nose) + .12; this.react = .15 + R() * .2; this.job = this.hand ? -1 : 0; this.green = 0; this.early = false; this.reaction = null; this.took = false; }
+  /** how far wheel i is, 0 to 1; 4 is the nose */
+  done(i) { const k = i === 4 ? this.nose : this.each[i]; return this.phase === 'box' ? clamp(Math.max(0, this.job) / k, 0, 1) : this.phase === 'go' ? 1 : 0; }
+  /** one moment of the stop; true when the car may go */
+  work(dt) {
+    if (this.job < 0) { if (this.held) { this.took = true; this.job = 0; } else if (this.t > 1) this.job = 0; else return false; } this.job += dt; if (this.hand && this.held) this.took = true;
+    if (this.job < this.need) { if (this.took && !this.held) { this.took = false; this.early = true; this.need += 2; } return false; }
+    if (!this.green) { if (this.busy && this.job < this.need + 4) return false; this.green = this.t; } const w = this.t - this.green; if (this.took && !this.held) { this.reaction = w; return true; } return w > (this.took ? 4 : this.react);
+  }
   /** cars: [{u, e, v}] of the others in the lane. Returns the controls, or null. this.ev is set for one call when something happens: in, box, done, out. */
   take(r, dt, cars = []) {
     this.ev = null; this.clear = Math.max(0, this.clear - dt); const L = this.lane, c = r.car; if (!L) return null;
@@ -52,12 +62,12 @@ export class Stops {
       // the car in front in the lane; a team's second car waits behind the first
       for (const q of cars) { const g = q.u - p.u; if (g > .5 && g < 40 && Math.abs(q.e - L.offset(q.u, this.phase === 'lane' ? box : null)) < 2.3) goal = Math.min(goal, g < 7.2 ? 0 : Math.sqrt(q.v * q.v + 2 * 6 * (g - 7.2))); }
       if (to < 60) goal = Math.min(goal, Math.sqrt(Math.max(0, 2 * 9 * (to - .1))));
-      if (this.phase === 'lane' && to < .35) { this.phase = 'box'; this.ev = 'box'; this.t = 0; const wing = c.wing > .12; this.fix = wing; this.need = 2 + this.rnd() * .75 + (this.rnd() < .07 ? 1 + this.rnd() * 2.2 : 0) + (wing ? 5.5 : 0); }
+      if (this.phase === 'lane' && to < .35) { this.phase = 'box'; this.ev = 'box'; this.t = 0; this.crew(c.wing > .12); }
     }
     if (this.phase === 'box') {
       this.t += dt; c.vx = c.vy = c.r = 0; c.w.fill(0); o.steer = 0; o.throttle = 0; o.brake = 1; const q = L.at(box, L.offset(box, box)), k = Math.min(1, dt * 6), dp = Math.atan2(Math.sin(q.psi - c.psi), Math.cos(q.psi - c.psi)); c.x += (q.x - c.x) * k; c.z += (q.z - c.z) * k; c.psi += dp * k; c.delta *= 1 - k;
       // not into the path of a car coming down the fast lane
-      const busy = cars.some(g => g.v > 4 && p.u - g.u > -4 && p.u - g.u < 26); if (this.t >= this.need && (!busy || this.t > this.need + 4)) { c.newTyres(this.want); if (this.fix) c.wing = 0; this.time = this.t; this.last = this.need; this.n++; this.phase = 'go'; this.ev = 'done'; } return o;
+      this.busy = cars.some(g => g.v > 4 && p.u - g.u > -4 && p.u - g.u < 26); if (this.work(dt)) { c.newTyres(this.want); if (this.fix) c.wing = 0; this.time = this.t; this.n++; this.phase = 'go'; this.ev = 'done'; } return o;
     }
     const s = Math.sin(c.psi), k = Math.cos(c.psi), dx = aim.x - c.x, dz = aim.z - c.z, fx = dx * s + dz * k, ly = dx * k - dz * s, f2 = Math.max(4, fx * fx + ly * ly); const cv = 2 * ly / f2; o.steer = aiSteer(c, cv * 3.4 + ((c.al[2] + c.al[3]) - (c.al[0] + c.al[1])) * .39 + (cv * v - c.r) * .035);
     const e = goal - v; o.throttle = e > -.3 ? clamp(e * .4 + .12, 0, 1) : 0; o.brake = e < -.3 ? clamp(-e * .45, 0, 1) : 0; if (goal < .05) { o.throttle = 0; o.brake = 1; } if (this.phase === 'lane' && box - p.u < 2.5 && c.vx < .8 && goal > .1) c.vx = .8; return o;
