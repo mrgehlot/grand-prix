@@ -54,7 +54,7 @@ export const DEFAULT_SETUP = Object.fromEntries(SETUP_FIELDS.flatMap(g => g[1].m
 export function cleanSetup(s) { const o = { ...DEFAULT_SETUP }; for (const [, fs] of SETUP_FIELDS) for (const f of fs) { const v = Number(s?.[f[0]]); if (Number.isFinite(v)) o[f[0]] = Math.min(f[3], Math.max(f[2], v)); } return o; }
 export const PRESETS = {
   'Balanced': {},
-  'Kemmel speed': { frontWing: 6, rearWing: 4, final: 360, rideR: 45 },
-  'Middle sector grip': { frontWing: 14, rearWing: 14, final: 340, rideF: 24, rideR: 50 },
+  'Top speed': { frontWing: 6, rearWing: 4, final: 360, rideR: 45 },
+  'More grip': { frontWing: 14, rearWing: 14, final: 340, rideF: 24, rideR: 50 },
   'Easy to drive': { frontWing: 8, rearWing: 12, arbF: 7, arbR: 2, brakeBias: 58.5, brakeForce: 90, diffOn: 35, diffOff: 65, toeR: .3, springR: 150 },
 };

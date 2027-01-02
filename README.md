@@ -8,7 +8,7 @@
 
 <img src="docs/race.gif" width="100%" alt="Filmed in the game: on track, from above and in the rain">
 
-- **22 cars, 11 teams, one real circuit.** Spa is built from open map data and measured heights, with the forest around it.
+- **22 cars, 11 teams, six real circuits.** Spa, Monaco, Monza, Silverstone, Suzuka and Interlagos, built from open map data and measured heights, each with what stands around it: the harbour and the tunnel, the old banking, the bridge where the track crosses itself.
 - **Physics worth learning.** Tyres heat up and wear, the air behind a rival costs you grip, and the battery has to last the lap.
 - **Rain that changes the race.** Wet roads reflect the cars, the spray hides them, and you need different tyres.
 - **Play on what you have.** A friend scans a code and races from their phone's browser.
@@ -118,4 +118,4 @@ Pit stops, safety cars, penalties, cars leaving the ground, official logos.
 
 ## Data
 
-Circuit layout © OpenStreetMap contributors (ODbL). Track heights: SPW, Relief de la Wallonie MNT 2021-2022. Hills: EU-DEM, Copernicus. Commentary voice: made with [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (code MIT, model CC BY 4.0), using one of its built-in voices. Unofficial fan project, not connected to Formula 1 or the teams.
+Circuit layout © OpenStreetMap contributors (ODbL). Track heights: SPW, Relief de la Wallonie MNT 2021-2022. Hills: EU-DEM, Copernicus. Monaco, Monza, Silverstone, Suzuka and Interlagos: OpenStreetMap contributors (ODbL) by way of Overture Maps, road widths from the TUM racetrack-database (LGPL-3.0), outlines from f1-circuits by Tomislav Bacinger (MIT), heights from the Copernicus DEM (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA). How a circuit is made: `tools/tracks/build.mjs`. Commentary voice: made with [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (code MIT, model CC BY 4.0), using one of its built-in voices. Unofficial fan project, not connected to Formula 1 or the teams.

@@ -4,6 +4,8 @@ const W = 2048, R = 512, X = z => (z - ATLAS.z0) / ATLAS.len * W, Y = y => R - y
 const shade = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 const STYLE = { mercedes: 'fade', ferrari: 'low', redbull: 'slash', mclaren: 'split', alpine: 'tail', racingbulls: 'slash', haas: 'split', williams: 'fade', audi: 'tail', aston: 'line', cadillac: 'halves' };
 const cache = new Map();
+/** drops a player's own colours once they have changed again */
+export const forget = key => { for (const [k, t] of cache) if (k.startsWith(key + '@')) { t.dispose(); cache.delete(k); } };
 export function liveryTexture(entry, k = 1, aniso = 8) {
   const id = entry.key + '@' + k; if (cache.has(id)) return cache.get(id); const t = entry.team, c = document.createElement('canvas'); c.width = W * k; c.height = R * 3 * k; const g = c.getContext('2d'), st = STYLE[t.id];
   g.scale(k, k);
@@ -20,6 +22,9 @@ export function liveryTexture(entry, k = 1, aniso = 8) {
     const dark = st === 'halves' ? !side : true, ink = st === 'halves' ? (dark ? '#fff' : '#16171a') : t.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ['split', 'tail'].includes(st) ? (t.id === 'audi' ? '#131416' : '#fff') : ink;
     g.font = `italic 800 50px ${FONT}`; g.fillText(t.name.toUpperCase(), Q(-.17), Y(t.id === 'mclaren' || t.id === 'haas' || t.id === 'alpine' ? .29 : .43), 330);
     g.font = `italic 900 78px ${FONT}`; g.fillStyle = ['fade', 'slash'].includes(st) || t.id === 'ferrari' ? '#fff' : ink; g.fillText(String(entry.n), Q(-.62), Y(.745)); g.font = `800 32px ${FONT}`; g.fillStyle = ink; g.fillText(entry.code, Q(1.12), Y(.47)); g.fillText(t.name.toUpperCase(), Q(-2.13), Y(.84), 120); g.restore(); }
+  // ---- where the panels meet, with their fasteners: a dark gap and the light on its edge
+  for (const side of [0, 1]) { const Q = side ? z => W - X(z) : X, O = side ? 0 : R; const cut = (...p) => { for (const [o, c, w] of [[1.3, 'rgba(255,255,255,.16)', 1], [0, 'rgba(0,0,0,.6)', 1.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); p.forEach(([z, y], i) => i ? g.lineTo(Q(z) + o, O + Y(y) + o) : g.moveTo(Q(z) + o, O + Y(y) + o)); g.stroke(); } for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .2)); for (let k = 0; k < n; k++) { const u = (k + .5) / n, x = Q(a[0] + (b[0] - a[0]) * u) + 5, y = O + Y(a[1] + (b[1] - a[1]) * u) + 5; g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(x, y, 2.1, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(x - .5, y - .5, 1, 0, 7); g.fill(); } } };
+    cut([1.62, .2], [1.58, .62]); cut([.34, .58], [-.5, .60], [-1.3, .56], [-2.05, .46]); cut([-1.3, .56], [-1.38, .95]); }
   // ---- top
   g.save(); g.translate(0, R * 2); g.fillStyle = t.base; g.fillRect(0, 0, W, R); const TX = (x) => (.5 - x / ATLAS.h) * R, band = (col, z1, z2, w1, w2) => { g.fillStyle = col; g.beginPath(); g.moveTo(X(z1), TX(w1)); g.lineTo(X(z2), TX(w2)); g.lineTo(X(z2), TX(-w2)); g.lineTo(X(z1), TX(-w1)); g.fill(); };
   if (st === 'fade') { const l = g.createLinearGradient(X(.3), 0, X(-1.5), 0); l.addColorStop(0, t.base); l.addColorStop(1, t.second); g.fillStyle = l; g.fillRect(0, 0, W, R); } if (st === 'halves') { g.fillStyle = t.second; g.fillRect(0, 0, W, TX(0)); } if (['split', 'tail'].includes(st)) { g.fillStyle = t.second; g.fillRect(0, 0, X(-.9), R); } if (st === 'slash') { band(t.accent, 2.9, 2.35, .3, .3); band('#d5212e', 2.3, 1.0, .03, .05); } if (st === 'low') band('#f4f2ee', 1.0, 1.3, .3, .3); if (st === 'line') { band(t.accent, 2.9, 1, .012, .02); }
