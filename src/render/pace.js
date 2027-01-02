@@ -15,26 +15,29 @@ export class Beat {
 /** Chooses how large a picture the chip can draw in time, every time. It changes the size by small steps, early, instead of letting pictures come late.
  * gears: [[size, effects left out, cost]], the finest first. half: every second picture is made from the last one, when even the smallest size is too slow. */
 export class Pacer {
-  constructor(gears, goal = 16.7, floor = gears.length - 1) { this.g = gears; this.goal = goal; this.floor = floor; this.gear = 0; this.half = false; this.got = []; this.late = 0; this.good = 0; this.wait = 300; this.rest = 30; this.since = 1e9; this.stuck = 0; }
+  constructor(gears, goal = 16.7, floor = gears.length - 1) { this.g = gears; this.goal = goal; this.floor = floor; this.gear = 0; this.half = false; this.got = []; this.late = 0; this.good = 0; this.wait = 600; this.bad = 9; this.rest = 30; this.since = 1e9; this.stuck = 0; }
   /** the gear for a picture that costs the chip this long in gear 0 */
   fit(full, k = .8) { const room = this.goal * (this.half ? 1.75 : 1) * k / full, i = this.g.findIndex(x => x[2] <= room); return i < 0 || i > this.floor ? this.floor : i; }
+  /** the next gear well below this one: a chip that only just keeps up shows its pictures unevenly, although none of them counts as late */
+  clear(g) { let to = g + 1; while (to < this.floor && this.g[to][2] > this.g[g][2] * .7) to++; return to; }
   set(gear, half = this.half) { gear = Math.max(0, Math.min(this.floor, gear)); if (gear === this.gear && half === this.half) return false; this.gear = gear; this.half = half; this.got.length = 0; this.late = this.good = 0; this.rest = 20; this.since = 0; return true; }
   /** how long the chip took, in milliseconds. Six in a row are looked at together, by the slowest but one, since reflections and shadows make some pictures heavier. */
   chip(ms) { if (this.rest > 0) return; this.got.push(ms); if (this.got.length > 6) this.got.shift(); }
-  get load() { if (this.got.length < 6) return 0; return [...this.got].sort((a, b) => a - b)[4]; }
-  /** once per picture; n: beats since the last one. True when gear or half has changed. */
-  frame(n = 1) {
-    this.since++; if (this.rest > 0) { this.rest--; return false; } const due = Math.max(1, Math.round(this.goal / (this.beat || this.goal))); this.late = this.late * .97 + (n > due ? 1 : 0); const L = this.load; if (!L) return false;
-    const room = this.goal * (this.half ? 1.75 : 1), cost = this.g[this.gear][2], full = L / cost;
-    // too much: go down at once to where it fits. Late pictures alone do not count: if the chip is quick, something else is slow, and a coarser picture would not help.
-    if (L > room * .93 || this.late > 4 && L > room * .75) {
-      if (this.since < 400) this.wait = Math.min(3600, this.wait * 2); // the last step up was too much: try again later
-      const to = Math.max(this.gear + 1, this.fit(full)); if (this.gear < this.floor) return this.set(to); if (!this.half && this.goal < 15) { this.goal = 16.7; this.got.length = 0; return false; }
-      if (!this.half && ++this.stuck > 40) { this.stuck = 0; this.half = true; const g = this.fit(full); this.half = false; return this.set(g, true); } return false;
+  get load() { const n = this.got.length; if (n < 3) return 0; return [...this.got].sort((a, b) => a - b)[n - 2]; }
+  /** once per picture; n: beats since the last one, held: the last picture had to wait because the chip was behind. True when gear or half has changed.
+   *  Only late and held pictures prove that it is too much. The chip's own time does not: a modern chip slows itself down until the work just fits, and then reads 16 ms at every size (measured). */
+  frame(n = 1, held = false) {
+    this.since++; if (this.rest > 0) { this.rest--; return false; } const due = Math.max(1, Math.round(this.goal / (this.beat || this.goal))); this.late = this.late * .985 + (n > due || held ? 1 : 0); const L = this.load; if (!L) return false;
+    const room = this.goal * (this.half ? 1.75 : 1), full = L / this.g[this.gear][2];
+    if (this.late > 3 && L > room * .75) { // if the chip is quick, something else is slow, and a coarser picture would not help
+      if (this.since < 400) this.wait = Math.min(14400, this.wait * 3); // the last step up was too much: try again much later
+      if (this.goal < 15) { this.goal = 16.7; this.late = 0; this.rest = 20; this.got.length = 0; return false; } // sixty sharp pictures rather than more coarse ones
+      if (this.gear < this.floor) { this.bad = this.g[this.gear][2]; return this.set(this.clear(this.gear)); } // never far at once: L also holds the time spent queueing
+      if (!this.half && ++this.stuck > 40) { this.stuck = 0; this.bad = 9; return this.set(this.floor - 2, true); } return false;
     }
     this.stuck = 0;
-    // room to spare for a while: one step up
-    if (this.gear || this.half) { const up = this.gear ? this.g[this.gear - 1][2] * full < room * .8 : full * this.g[this.floor][2] < this.goal * .7; if (!up || this.late > 2) this.good = 0; else if (++this.good > this.wait) { if (this.half && full * this.g[this.floor][2] < this.goal * .7) { this.half = false; const g = this.fit(full); this.half = true; return this.set(g, false); } return this.gear ? this.set(this.gear - 1) : false; } }
+    // on time for a while: try one step up
+    if (this.gear || this.half) { if (this.late > 1) this.good = 0; else if (++this.good > this.wait) { if (!this.gear) { this.bad = 9; return this.set(this.floor - 2, false); } let to = this.gear - 1; while (to && this.g[to][2] < this.bad && this.g[to][2] > this.bad * .7) to--; return this.set(to); } }
     return false;
   }
 }
