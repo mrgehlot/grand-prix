@@ -1,5 +1,5 @@
 // Team paint drawn on a canvas: three rows (top, right side, left side). Names and numbers only, no official logos.
-import * as THREE from 'three'; import { ATLAS } from './carmodel.js';
+import * as THREE from 'three'; import { ATLAS } from './carmodel.js'; import { pack } from './squeeze.js';
 const W = 2048, R = 512, X = z => (z - ATLAS.z0) / ATLAS.len * W, Y = y => R - y / ATLAS.h * R, FONT = '"Avenir Next Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif';
 const shade = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 const STYLE = { mercedes: 'fade', ferrari: 'low', redbull: 'slash', mclaren: 'split', alpine: 'tail', racingbulls: 'slash', haas: 'split', williams: 'fade', audi: 'tail', aston: 'line', cadillac: 'halves' };
@@ -32,9 +32,9 @@ export function liveryTexture(entry, k = 1, aniso = 8) {
   if (st === 'fade') { const l = g.createLinearGradient(X(.3), 0, X(-1.5), 0); l.addColorStop(0, t.base); l.addColorStop(1, t.second); g.fillStyle = l; g.fillRect(0, 0, W, R); } if (st === 'halves') { g.fillStyle = t.second; g.fillRect(0, 0, W, TX(0)); } if (['split', 'tail'].includes(st)) { g.fillStyle = t.second; g.fillRect(0, 0, X(-.9), R); } if (st === 'slash') { band(t.accent, 2.9, 2.35, .3, .3); band('#d5212e', 2.3, 1.0, .03, .05); } if (st === 'low') band('#f4f2ee', 1.0, 1.3, .3, .3); if (st === 'line') { band(t.accent, 2.9, 1, .012, .02); }
   g.fillStyle = st === 'split' ? t.second : t.accent; g.fillRect(X(2.72), 0, 999, R); g.fillStyle = st === 'halves' ? '#c9a45b' : t.ink; g.save(); g.translate(X(1.95), R / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 900 92px ${FONT}`; g.fillText(String(entry.n), 0, 0); g.restore();
   for (const s of [1, -1]) { g.save(); g.translate(X(-.2), TX(s * .53)); g.rotate(0); g.fillStyle = st === 'halves' ? (s > 0 ? '#16171a' : '#fff') : t.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 800 44px ${FONT}`; g.fillText(t.name.toUpperCase(), 0, 0, 260); g.restore(); } g.restore();
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso; tex.generateMipmaps = true; if (matchMedia('(pointer: coarse)').matches) once(tex); cache.set(id, tex); return tex;
+  const tex = pack(c, aniso); cache.set(id, tex); return tex;
 }
 export function helmetTexture(entry) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), [a, b, d] = entry.helmet; g.fillStyle = a; g.fillRect(0, 0, 512, 256); g.fillStyle = b; g.beginPath(); g.moveTo(0, 90); for (let x = 0; x <= 512; x += 8) g.lineTo(x, 84 + Math.sin(x / 512 * Math.PI * 4) * 26); g.lineTo(512, 40); g.lineTo(0, 40); g.fill(); g.fillStyle = d; g.fillRect(0, 176, 512, 16); g.fillRect(0, 0, 512, 20); g.fillStyle = d; for (const x of [0, 256]) { g.beginPath(); g.arc(x + 0, 128, 26, 0, 7); g.fill(); }
   // visor faces +z: u = .25 on three's sphere
-  g.fillStyle = '#0a0b0e'; g.beginPath(); g.roundRect(128 - 80, 92, 160, 50, 20); g.fill(); const l = g.createLinearGradient(0, 92, 0, 142); l.addColorStop(0, 'rgba(255,190,90,.45)'); l.addColorStop(1, 'rgba(40,90,200,.35)'); g.fillStyle = l; g.fill(); g.fillStyle = a; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+  g.fillStyle = '#0a0b0e'; g.beginPath(); g.roundRect(128 - 80, 92, 160, 50, 20); g.fill(); const l = g.createLinearGradient(0, 92, 0, 142); l.addColorStop(0, 'rgba(255,190,90,.45)'); l.addColorStop(1, 'rgba(40,90,200,.35)'); g.fillStyle = l; g.fill(); return pack(c, 4); }
 void shade;
