@@ -119,7 +119,7 @@ export class Car {
       // heat and wear
       const slideP = Math.abs(f0x * (om * RW - ux)) + Math.abs(f0y * uy), air = env.air ?? 22, cool = (T - air) * (.022 + v * .00072) * (1 + wet * 1.0);
       this.Ts[i] += dt * (slideP * (f ? .60e-3 : .36e-3) * (1 - press * .02) + N * v * 1.5e-5 - cool - (T - this.Tc[i]) * .32); this.Tc[i] += dt * (T - this.Tc[i]) * .045; this.Ts[i] = clamp(this.Ts[i], air, 260);
-      this.wear[i] = Math.min(1, this.wear[i] + dt * slideP * c.wear * (1 + Math.max(0, T - c.hi) * .03) * (wl && !wet ? 5 : 1) * 7.5e-9 * (env.wearK ?? 1));
+      this.wear[i] = Math.min(1, this.wear[i] + dt * slideP * c.wear * (1 + Math.max(0, T - c.hi) * .03) * (wl && !wet ? 5 : 1) * 1.65e-8 * (env.wearK ?? 1));
       // grass, gravel and marbles stick to hot rubber and take a few hundred metres to clean; a locked wheel wears a flat
       const dirty = sf >= 3 ? (sf === 4 ? 1 : .8) : env.dust && env.dust[i] > .016 ? .22 : 0; this.muck[i] += au * dt * (dirty > this.muck[i] ? (dirty - this.muck[i]) / 9 : -this.muck[i] / 110);
       if (sf < 3 && au > 9 && Math.abs(om * RW) < au * .3) this.flat[i] = Math.min(1, this.flat[i] + dt * au * N * (wet > .3 ? .15 : 1) * 2.6e-6);
