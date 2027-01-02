@@ -82,7 +82,7 @@ Computer drivers use the same car.
 
 **The picture.** Light is traced through what the camera can see (`src/render/post.js`): wet-road reflections, contact shadows, bounced light and sun shafts, with live reflections on the paint and working mirrors. The car was modelled in Blender, the textures are made when the game loads, and 22,000 trees stand where the map has woods. The picture size adapts to keep the game smooth. Settings: Phone, Fast, Balanced, Best.
 
-**The sound.** The engine (`src/audio.js`) is built from exhaust pulses; nothing is recorded. The voices (`src/commentary.js`) pick their lines from what happens in the race.
+**The sound.** The engine, tyres, kerbs and wind are made live, one sample at a time (`src/sound/engine.js`): every cylinder fires on its own, the pressure waves bounce in the exhaust, and each engine maker has its own voice. Its overtones were matched to recordings of V6 turbo race cars. `src/audio.js` places it around you, with echoes off the barriers and rival cars. Only the crowd is a recording ([freesound 455660](https://freesound.org/s/455660/), public domain). `node tools/sound/clips.mjs <folder>` writes sound files of the game being driven. The voices (`src/commentary.js`) pick their lines from what happens in the race.
 
 **The apps.** The Mac app is a small Swift window and the Windows app a small C# launcher (`app/`). Each release is built by GitHub Actions, then opened and closed on GitHub's Mac and Windows machines before it is published.
 
